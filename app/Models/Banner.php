@@ -10,6 +10,7 @@ class Banner extends Model
         'slug',
         'title',
         'description',
+        'content',
         'image',
         'release_date',
         'is_featured',

@@ -10,22 +10,51 @@ use Illuminate\View\View;
 
 class SaranController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $sarans = SaranMasukan::latest()->paginate(15);
+        $q = trim((string) $request->query('q', ''));
+        $status = (string) $request->query('status', '');
+        $category = (string) $request->query('category', '');
 
-        return view('backend.saran.index', compact('sarans'));
+        $query = SaranMasukan::latest();
+
+        if ($q !== '') {
+            $query->where(function ($sub) use ($q): void {
+                $sub->where('name', 'like', "%{$q}%")
+                    ->orWhere('email', 'like', "%{$q}%")
+                    ->orWhere('message', 'like', "%{$q}%");
+            });
+        }
+
+        if ($status !== '') {
+            $query->where('status', $status);
+        }
+
+        if ($category !== '') {
+            $query->where('category', $category);
+        }
+
+        $sarans = $query->paginate(15)->withQueryString();
+
+        return view('backend.saran.index', compact('sarans', 'q', 'status', 'category'));
     }
 
     public function updateStatus(Request $request, SaranMasukan $saran): RedirectResponse
     {
         $validated = $request->validate([
             'status' => ['required', 'in:Diterima,Diproses,Selesai'],
+            'response' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $saran->update(['status' => $validated['status']]);
+        $responseText = trim((string) ($validated['response'] ?? ''));
 
-        return back()->with('success', 'Status saran/pengaduan berhasil diperbarui.');
+        $saran->update([
+            'status' => $validated['status'],
+            'response' => $responseText !== '' ? $responseText : $saran->response,
+            'responded_at' => $responseText !== '' ? now() : $saran->responded_at,
+        ]);
+
+        return back()->with('success', 'Status dan tanggapan resmi saran/pengaduan berhasil diperbarui.');
     }
 
     public function destroy(SaranMasukan $saran): RedirectResponse

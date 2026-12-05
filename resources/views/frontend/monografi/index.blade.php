@@ -1,6 +1,6 @@
 @extends('frontend.layouts.app')
 
-@section('title', 'Data Monografi Desa — Portal Desa Rejosari')
+@section('title', 'Data Monografi Desa — Portal ' . ($siteSettings['village_name'] ?? 'Desa Rejosari'))
 
 @section('content')
 @php
@@ -8,29 +8,44 @@
     $totalKK = (int) ($kependudukan['totalKK'] ?? 1248);
     $maleCount = (int) ($kependudukan['maleCount'] ?? 2450);
     $femaleCount = (int) ($kependudukan['femaleCount'] ?? 2374);
-    $malePercent = (int) round(($maleCount / $totalPop) * 100);
-    $femalePercent = (int) round(($femaleCount / $totalPop) * 100);
+    $malePercent = min(100, (int) round(($maleCount / $totalPop) * 100));
+    $femalePercent = max(0, 100 - $malePercent);
     $relColors = ['bg-emerald-600', 'bg-blue-500', 'bg-cyan-500', 'bg-red-500', 'bg-amber-500'];
+
+    $ageGroups = collect($kependudukan['ageGroups'] ?? []);
+    $topAgeGroup = $ageGroups->sortByDesc('value')->first();
+    $religions = collect($kependudukan['religions'] ?? []);
+    $topReligion = $religions->sortByDesc('value')->first();
 @endphp
 
 <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6">
     <div class="space-y-10 pb-16" id="monografi-section">
         {{-- Page Header --}}
-        <div class="bg-white border border-emerald-100 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-sm">
+        <div class="bg-white border border-emerald-100 rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-sm">
             <div class="space-y-2">
                 <span class="text-xs font-bold text-emerald-700 uppercase tracking-widest block">STATISTIK MUTAKHIR</span>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-emerald-950 tracking-tight">Data Monografi Desa</h1>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-emerald-950 tracking-tight">Data Monografi {{ $siteSettings['village_name'] }}</h1>
                 <p class="text-gray-500 text-sm max-w-xl">
-                    Sajian statistik lengkap kependudukan, kondisi sosial ekonomi, persebaran wilayah dusun, tingkat pendidikan, dan prasarana umum Desa Rejosari.
+                    Sajian statistik lengkap kependudukan, kondisi sosial ekonomi, persebaran 6 dusun, tingkat pendidikan, dan prasarana umum {{ $siteSettings['village_name'] }}, {{ $siteSettings['district_name'] }}.
                 </p>
             </div>
-            <div class="flex flex-wrap gap-2">
-                @foreach(['kependudukan' => 'Kependudukan', 'sosial-ekonomi' => 'Sosial Ekonomi', 'prasarana' => 'Prasarana'] as $k => $lbl)
-                    <a href="{{ route('monografi.index', $k) }}"
-                       class="px-4 py-2 rounded-xl text-xs font-bold transition-all border {{ $sub === $k ? 'bg-[#1a5c2a] text-white border-[#1a5c2a] shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:border-[#1a5c2a] hover:text-[#1a5c2a]' }}">
-                        {{ $lbl }}
+            <div class="flex flex-col sm:items-end gap-3">
+                <div class="flex flex-wrap gap-2 print:hidden">
+                    @foreach(['kependudukan' => 'Kependudukan', 'sosial-ekonomi' => 'Sosial Ekonomi', 'prasarana' => 'Prasarana'] as $k => $lbl)
+                        <a href="{{ route('monografi.index', $k) }}"
+                           class="px-4 py-2 rounded-xl text-xs font-bold transition-all border {{ $sub === $k ? 'bg-[#1a5c2a] text-white border-[#1a5c2a] shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:border-[#1a5c2a] hover:text-[#1a5c2a]' }}">
+                            {{ $lbl }}
+                        </a>
+                    @endforeach
+                </div>
+                <div class="flex flex-wrap gap-2 print:hidden">
+                    <button type="button" onclick="window.print()" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold cursor-pointer">
+                        Cetak / Simpan PDF
+                    </button>
+                    <a href="{{ route('monografi.export') }}" class="px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-[#1a5c2a] border border-emerald-200 rounded-xl text-xs font-bold">
+                        Unduh Ringkasan CSV
                     </a>
-                @endforeach
+                </div>
             </div>
         </div>
 
@@ -39,9 +54,7 @@
             <div class="space-y-8 animate-fade-in" id="monografi-kependudukan">
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
                     <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-xs space-y-4">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-gray-500 uppercase">Jumlah Penduduk</span>
-                        </div>
+                        <span class="text-xs font-bold text-gray-500 uppercase">Jumlah Penduduk</span>
                         <div class="space-y-1">
                             <h3 class="text-3xl font-extrabold text-emerald-950 tracking-tight">{{ number_format($totalPop, 0, ',', '.') }}</h3>
                             <p class="text-xs text-gray-400">Jiwa terdaftar aktif</p>
@@ -49,9 +62,7 @@
                     </div>
 
                     <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-xs space-y-4">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-gray-500 uppercase">Kepala Keluarga (KK)</span>
-                        </div>
+                        <span class="text-xs font-bold text-gray-500 uppercase">Kepala Keluarga (KK)</span>
                         <div class="space-y-1">
                             <h3 class="text-3xl font-extrabold text-emerald-950 tracking-tight">{{ number_format($totalKK, 0, ',', '.') }}</h3>
                             <p class="text-xs text-gray-400">Administrasi Kartu Keluarga</p>
@@ -59,9 +70,7 @@
                     </div>
 
                     <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-xs space-y-4">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-gray-500 uppercase">Laki-Laki</span>
-                        </div>
+                        <span class="text-xs font-bold text-gray-500 uppercase">Laki-Laki</span>
                         <div class="space-y-1">
                             <h3 class="text-3xl font-extrabold text-blue-950 tracking-tight">{{ number_format($maleCount, 0, ',', '.') }}</h3>
                             <p class="text-xs text-gray-400">Komposisi {{ $malePercent }}%</p>
@@ -69,9 +78,7 @@
                     </div>
 
                     <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-xs space-y-4">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-gray-500 uppercase">Perempuan</span>
-                        </div>
+                        <span class="text-xs font-bold text-gray-500 uppercase">Perempuan</span>
                         <div class="space-y-1">
                             <h3 class="text-3xl font-extrabold text-pink-950 tracking-tight">{{ number_format($femaleCount, 0, ',', '.') }}</h3>
                             <p class="text-xs text-gray-400">Komposisi {{ $femalePercent }}%</p>
@@ -122,7 +129,7 @@
                         </div>
 
                         <div class="pt-2 text-center text-xs text-gray-400 border-t border-gray-50 italic">
-                            *Rasio keterwakilan gender sangat berimbang dan dinamis
+                            Rasio gender: {{ $malePercent }}% Laki-Laki berbanding {{ $femalePercent }}% Perempuan ({{ number_format($totalPop / max(1, $totalKK), 1) }} jiwa/KK).
                         </div>
                     </div>
 
@@ -134,12 +141,12 @@
                         </div>
 
                         <div class="space-y-4">
-                            @foreach($kependudukan['ageGroups'] ?? [] as $age)
-                                @php $pct = (int) round(($age['value'] / $totalPop) * 100); @endphp
+                            @foreach($ageGroups as $age)
+                                @php $pct = min(100, (int) round((($age['value'] ?? 0) / $totalPop) * 100)); @endphp
                                 <div class="space-y-1">
                                     <div class="flex justify-between text-xs font-semibold text-gray-700">
                                         <span>{{ $age['name'] }}</span>
-                                        <span>{{ $age['value'] }} Jiwa ({{ $pct }}%)</span>
+                                        <span>{{ number_format($age['value'], 0, ',', '.') }} Jiwa ({{ $pct }}%)</span>
                                     </div>
                                     <div class="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
                                         <div style="width: {{ $pct }}%" class="bg-emerald-500 h-full rounded-full"></div>
@@ -149,7 +156,11 @@
                         </div>
 
                         <div class="pt-2 text-[11px] text-gray-400 border-t border-gray-100 leading-snug">
-                            Mayoritas penduduk berada pada rentang <strong>Usia Dewasa Produktif</strong> (30-59 tahun) yang menopang pertumbuhan desa.
+                            @if($topAgeGroup)
+                                Kelompok usia terbanyak saat ini adalah <strong>{{ $topAgeGroup['name'] }}</strong> sebanyak {{ number_format($topAgeGroup['value'], 0, ',', '.') }} jiwa ({{ (int) round(($topAgeGroup['value'] / $totalPop) * 100) }}%).
+                            @else
+                                Data kelompok usia belum tersedia.
+                            @endif
                         </div>
                     </div>
 
@@ -161,12 +172,12 @@
                         </div>
 
                         <div class="space-y-4">
-                            @foreach($kependudukan['religions'] ?? [] as $idx => $rel)
+                            @foreach($religions as $idx => $rel)
                                 @php
-                                    $rawPct = (int) round(($rel['value'] / $totalPop) * 100);
+                                    $rawPct = (int) round((($rel['value'] ?? 0) / $totalPop) * 100);
                                     $pctLabel = $rawPct > 0 ? $rawPct : '< 1';
-                                    $barWidth = max(1, $rawPct);
-                                    $color = $relColors[$idx] ?? 'bg-gray-400';
+                                    $barWidth = min(100, max(1, $rawPct));
+                                    $color = $relColors[$idx % count($relColors)];
                                 @endphp
                                 <div class="space-y-1">
                                     <div class="flex justify-between text-xs font-semibold text-gray-700">
@@ -174,7 +185,7 @@
                                             <span class="inline-block h-2.5 w-2.5 rounded-full {{ $color }}"></span>
                                             <span>{{ $rel['name'] }}</span>
                                         </span>
-                                        <span>{{ $rel['value'] }} Jiwa ({{ $pctLabel }}%)</span>
+                                        <span>{{ number_format($rel['value'], 0, ',', '.') }} Jiwa ({{ $pctLabel }}%)</span>
                                     </div>
                                     <div class="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
                                         <div style="width: {{ $barWidth }}%" class="h-full rounded-full {{ $color }}"></div>
@@ -184,7 +195,11 @@
                         </div>
 
                         <div class="pt-2 text-[11px] text-gray-400 border-t border-gray-100 leading-snug">
-                            Masyarakat Desa Rejosari terkenal memiliki rasa gotong royong tinggi serta toleransi keagamaan yang sangat luhur.
+                            @if($topReligion)
+                                Tercatat {{ $religions->count() }} pemeluk agama berbeda dengan mayoritas beragama <strong>{{ $topReligion['name'] }}</strong> ({{ (int) round(($topReligion['value'] / $totalPop) * 100) }}%).
+                            @else
+                                Data distribusi agama belum tersedia.
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -198,11 +213,11 @@
                     <div class="bg-white p-6 sm:p-8 rounded-2xl border border-gray-100 shadow-xs space-y-5">
                         <div>
                             <h4 class="font-bold text-gray-900 tracking-tight text-lg">Persebaran Penduduk per Dusun</h4>
-                            <p class="text-xs text-gray-400">Distribusi wilayah administrasi dusun</p>
+                            <p class="text-xs text-gray-400">Distribusi {{ count($sosialEkonomi['dusunDistribution'] ?? []) }} wilayah administrasi dusun</p>
                         </div>
-                        <div class="space-y-4">
+                        <div class="space-y-3.5">
                             @foreach($sosialEkonomi['dusunDistribution'] ?? [] as $dusun)
-                                @php $pct = (int) round(($dusun['populasi'] / $totalPop) * 100); @endphp
+                                @php $pct = min(100, (int) round((($dusun['populasi'] ?? 0) / $totalPop) * 100)); @endphp
                                 <div class="p-3.5 bg-gray-50 rounded-xl border border-gray-100 space-y-2">
                                     <div class="flex justify-between items-center text-xs font-bold text-emerald-950">
                                         <span>{{ $dusun['name'] }}</span>
@@ -210,7 +225,7 @@
                                     </div>
                                     <div class="flex justify-between items-center text-xs text-gray-500">
                                         <span>{{ number_format($dusun['populasi'], 0, ',', '.') }} Jiwa</span>
-                                        <span>{{ $dusun['kk'] }} Kepala Keluarga</span>
+                                        <span>{{ number_format($dusun['kk'], 0, ',', '.') }} Kepala Keluarga</span>
                                     </div>
                                     <div class="h-1.5 w-full bg-gray-200 rounded-full overflow-hidden">
                                         <div style="width: {{ $pct }}%" class="bg-emerald-600 h-full"></div>
@@ -227,11 +242,11 @@
                         </div>
                         <div class="space-y-3.5">
                             @foreach($sosialEkonomi['jobDistribution'] ?? [] as $job)
-                                @php $pct = (int) round(($job['value'] / $totalPop) * 100); @endphp
+                                @php $pct = min(100, (int) round((($job['value'] ?? 0) / $totalPop) * 100)); @endphp
                                 <div class="space-y-1">
                                     <div class="flex justify-between text-xs text-gray-700 font-semibold">
                                         <span>{{ $job['name'] }}</span>
-                                        <span>{{ $job['value'] }} Orang ({{ $pct }}%)</span>
+                                        <span>{{ number_format($job['value'], 0, ',', '.') }} Orang ({{ $pct }}%)</span>
                                     </div>
                                     <div class="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
                                         <div style="width: {{ $pct }}%" class="bg-emerald-600 h-full rounded-full"></div>
@@ -248,11 +263,11 @@
                         </div>
                         <div class="space-y-3.5">
                             @foreach($sosialEkonomi['educationDistribution'] ?? [] as $edu)
-                                @php $pct = (int) round(($edu['value'] / $totalPop) * 100); @endphp
+                                @php $pct = min(100, (int) round((($edu['value'] ?? 0) / $totalPop) * 100)); @endphp
                                 <div class="space-y-1">
                                     <div class="flex justify-between text-xs text-gray-700 font-semibold">
                                         <span>{{ $edu['name'] }}</span>
-                                        <span>{{ $edu['value'] }} Orang ({{ $pct }}%)</span>
+                                        <span>{{ number_format($edu['value'], 0, ',', '.') }} Orang ({{ $pct }}%)</span>
                                     </div>
                                     <div class="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
                                         <div style="width: {{ $pct }}%" class="bg-amber-500 h-full rounded-full"></div>
@@ -290,7 +305,6 @@
                                 <h4 class="font-bold text-gray-900 tracking-tight text-lg">Informasi Luas Wilayah</h4>
                                 <p class="text-xs text-gray-400">Total wilayah administrasi: <strong>{{ $saranaPrasarana['areaSize'] ?? '412,5 Hektar' }}</strong></p>
                             </div>
-                            
                         </div>
                         <div class="grid grid-cols-2 gap-4">
                             @foreach($saranaPrasarana['areaUsage'] ?? [] as $usage)
@@ -337,20 +351,19 @@
                     <div class="bg-white p-6 sm:p-8 rounded-2xl border border-gray-100 shadow-xs space-y-5">
                         <h4 class="font-bold text-gray-900 tracking-tight text-lg border-b border-gray-100 pb-3">Prasarana Kebudayaan &amp; Utilitas Desa</h4>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            @foreach($saranaPrasarana['publicFacilities'] ?? [] as $idx => $pub)
+                            @foreach($saranaPrasarana['publicFacilities'] ?? [] as $pub)
                                 <details class="group p-4 border rounded-xl bg-gray-50 open:bg-emerald-50 border-gray-100 open:border-emerald-200 transition-all cursor-pointer">
                                     <summary class="list-none space-y-1.5">
                                         <div class="flex justify-between items-center">
                                             <span class="text-[10px] uppercase font-bold text-emerald-600">{{ $pub['category'] }}</span>
-                                            <span class="text-[10px] font-bold text-gray-400 group-open:text-emerald-600 group-open:rotate-180 transition-transform">▼</span>
+                                            <span class="text-[10px] font-bold text-gray-400 group-open:text-emerald-600 group-open:rotate-180 transition-transform">&#9660;</span>
                                         </div>
                                         <h5 class="font-bold text-xs sm:text-sm text-gray-900 group-open:text-emerald-800">{{ $pub['name'] }}</h5>
                                         <p class="text-[11px] leading-relaxed text-gray-500">{{ $pub['desc'] }}</p>
                                     </summary>
                                     <div class="pt-2 mt-2 border-t border-emerald-100 space-y-1 text-[11px]">
-                                        <div class="text-emerald-700 font-semibold">&bull; Status: Aktif &amp; Beroperasi</div>
-                                        <div class="text-gray-500">&bull; Dikelola oleh Pemerintah Desa Rejosari</div>
-                                        <div class="text-gray-500">&bull; Wilayah: Desa Rejosari, Kec. Belitang Jaya</div>
+                                        <div class="text-emerald-700 font-semibold">&bull; Status: {{ $pub['status'] ?? 'Tercatat dalam inventaris desa' }}</div>
+                                        <div class="text-gray-500">&bull; Wilayah: {{ $siteSettings['village_name'] }}, {{ $siteSettings['district_name'] }}</div>
                                     </div>
                                 </details>
                             @endforeach

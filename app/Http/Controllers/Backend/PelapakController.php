@@ -14,11 +14,22 @@ class PelapakController extends Controller
 {
     use HandlesImageUpload;
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        $pelapaks = Pelapak::withCount('products')->latest()->paginate(10);
+        $q = trim((string) $request->query('q', ''));
+        $query = Pelapak::withCount('products')->latest();
 
-        return view('backend.pelapak.index', compact('pelapaks'));
+        if ($q !== '') {
+            $query->where(function ($sub) use ($q): void {
+                $sub->where('name', 'like', "%{$q}%")
+                    ->orWhere('address', 'like', "%{$q}%")
+                    ->orWhere('phone', 'like', "%{$q}%");
+            });
+        }
+
+        $pelapaks = $query->paginate(10)->withQueryString();
+
+        return view('backend.pelapak.index', compact('pelapaks', 'q'));
     }
 
     public function create(): View
@@ -36,12 +47,17 @@ class PelapakController extends Controller
             'avatar_file' => ['nullable', 'image', 'max:4096'],
         ]);
 
+        $normalizedPhone = $this->normalizeWhatsappNumber($validated['phone']);
+        if (strlen($normalizedPhone) < 10) {
+            return back()->withInput()->withErrors(['phone' => 'Nomor WhatsApp harus berisi minimal 10 digit angka yang valid (contoh: 081234567890 atau 6281234567890).']);
+        }
+
         Pelapak::create([
             'slug' => Str::slug($validated['name']).'-'.Str::lower(Str::random(4)),
             'name' => $validated['name'],
-            'phone' => preg_replace('/[^0-9]/', '', $validated['phone']),
+            'phone' => $normalizedPhone,
             'address' => $validated['address'],
-            'avatar' => $this->resolveImage($request, 'avatar_file', 'avatar', '/images/lapak.jpg'),
+            'avatar' => $this->resolveImage($request, 'avatar_file', 'avatar', '/images/avatars/pelapak-1.svg'),
         ]);
 
         return redirect()->route('admin.pelapak.index')->with('success', 'Pelapak UMKM berhasil ditambahkan.');
@@ -62,11 +78,16 @@ class PelapakController extends Controller
             'avatar_file' => ['nullable', 'image', 'max:4096'],
         ]);
 
+        $normalizedPhone = $this->normalizeWhatsappNumber($validated['phone']);
+        if (strlen($normalizedPhone) < 10) {
+            return back()->withInput()->withErrors(['phone' => 'Nomor WhatsApp harus berisi minimal 10 digit angka yang valid (contoh: 081234567890 atau 6281234567890).']);
+        }
+
         $pelapak->update([
             'name' => $validated['name'],
-            'phone' => preg_replace('/[^0-9]/', '', $validated['phone']),
+            'phone' => $normalizedPhone,
             'address' => $validated['address'],
-            'avatar' => $this->resolveImage($request, 'avatar_file', 'avatar', $pelapak->avatar),
+            'avatar' => $this->resolveImage($request, 'avatar_file', 'avatar', $pelapak->avatar, $pelapak->avatar),
         ]);
 
         return redirect()->route('admin.pelapak.index')->with('success', 'Pelapak UMKM berhasil diperbarui.');
@@ -74,6 +95,10 @@ class PelapakController extends Controller
 
     public function destroy(Pelapak $pelapak): RedirectResponse
     {
+        foreach ($pelapak->products as $product) {
+            $this->deleteUploadedImage($product->image);
+        }
+        $this->deleteUploadedImage($pelapak->avatar);
         $pelapak->delete();
 
         return redirect()->route('admin.pelapak.index')->with('success', 'Pelapak UMKM beserta produknya berhasil dihapus.');

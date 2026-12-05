@@ -15,11 +15,35 @@ class ProductController extends Controller
 {
     use HandlesImageUpload;
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        $products = Product::with('pelapak')->latest()->paginate(12);
+        $q = trim((string) $request->query('q', ''));
+        $category = (string) $request->query('category', '');
+        $availability = (string) $request->query('availability', '');
 
-        return view('backend.produk.index', compact('products'));
+        $categories = Product::select('category')->distinct()->orderBy('category')->pluck('category');
+        $query = Product::with('pelapak')->latest();
+
+        if ($q !== '') {
+            $query->where(function ($sub) use ($q): void {
+                $sub->where('name', 'like', "%{$q}%")
+                    ->orWhereHas('pelapak', fn ($pq) => $pq->where('name', 'like', "%{$q}%"));
+            });
+        }
+
+        if ($category !== '') {
+            $query->where('category', $category);
+        }
+
+        if ($availability === 'ready') {
+            $query->where('is_available', true);
+        } elseif ($availability === 'empty') {
+            $query->where('is_available', false);
+        }
+
+        $products = $query->paginate(12)->withQueryString();
+
+        return view('backend.produk.index', compact('products', 'categories', 'q', 'category', 'availability'));
     }
 
     public function create(): View
@@ -85,7 +109,7 @@ class ProductController extends Controller
             'category' => $validated['category'],
             'description' => $validated['description'],
             'is_available' => $request->boolean('is_available'),
-            'image' => $this->resolveImage($request, 'image_file', 'image', $produk->image),
+            'image' => $this->resolveImage($request, 'image_file', 'image', $produk->image, $produk->image),
         ]);
 
         return redirect()->route('admin.produk.index')->with('success', 'Produk Lapak Desa berhasil diperbarui.');
@@ -93,6 +117,7 @@ class ProductController extends Controller
 
     public function destroy(Product $produk): RedirectResponse
     {
+        $this->deleteUploadedImage($produk->image);
         $produk->delete();
 
         return redirect()->route('admin.produk.index')->with('success', 'Produk berhasil dihapus.');

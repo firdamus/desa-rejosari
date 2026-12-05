@@ -1,6 +1,9 @@
 @extends('frontend.layouts.app')
 
-@section('title', $banner->title . ' — Portal Desa Rejosari')
+@section('title', $banner->title . ' — Portal ' . ($siteSettings['village_name'] ?? 'Desa Rejosari'))
+@section('meta_description', $banner->description)
+@section('og_image', $banner->image)
+@section('og_type', 'article')
 
 @section('content')
 <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6">
@@ -37,12 +40,11 @@
                     <p class="font-semibold text-emerald-900 border-l-4 border-[#1a5c2a] pl-4 bg-emerald-50 py-3 rounded-r-xl">
                         {{ $banner->description }}
                     </p>
-                    <p>
-                        Informasi penting ini dirilis resmi oleh Pemerintah Desa Rejosari sebagai wujud akuntabilitas publik dan transparansi penyaluran warta desa. Silakan menyebarkan informasi ini agar dapat menjangkau seluruh lapisan masyarakat Desa Rejosari.
-                    </p>
-                    <p>
-                        Untuk pertanyaan terkait konten di atas, silakan hubungi Sekretariat Desa Rejosari atau datang langsung ke Kantor Pelayanan Desa selama jam operasional kerja (Senin - Jumat, 08:00 - 15:00 WIB).
-                    </p>
+                    @if($banner->content)
+                        @foreach(array_filter(array_map('trim', preg_split('/\R\R+/', $banner->content))) as $para)
+                            <p>{{ $para }}</p>
+                        @endforeach
+                    @endif
                 </div>
 
                 <div class="flex gap-3 pt-2">
@@ -71,28 +73,30 @@
                         </div>
                         <div class="flex justify-between">
                             <span>Sumber</span>
-                            <span class="font-semibold text-white">Pemdes Rejosari</span>
+                            <span class="font-semibold text-white">Pemdes {{ str_replace('Desa ', '', $siteSettings['village_name']) }}</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="space-y-3">
-                    <h3 class="font-bold text-gray-900 text-sm border-l-4 border-[#1a5c2a] pl-3">Info Lainnya</h3>
+                @if($otherBanners->isNotEmpty())
                     <div class="space-y-3">
-                        @foreach($otherBanners as $ob)
-                            <a href="{{ route('banner.show', $ob->slug) }}" class="flex gap-3 items-start group">
-                                <div class="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
-                                    <img src="{{ $ob->image }}" alt="{{ $ob->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <span class="text-[10px] text-[#1a5c2a] font-bold">{{ $ob->tag }}</span>
-                                    <p class="text-xs font-semibold text-gray-800 line-clamp-2 leading-snug mt-0.5 group-hover:text-[#1a5c2a]">{{ $ob->title }}</p>
-                                    <span class="text-[10px] text-gray-400">{{ $ob->release_date }}</span>
-                                </div>
-                            </a>
-                        @endforeach
+                        <h3 class="font-bold text-gray-900 text-sm border-l-4 border-[#1a5c2a] pl-3">Info Lainnya</h3>
+                        <div class="space-y-3">
+                            @foreach($otherBanners as $ob)
+                                <a href="{{ route('banner.show', $ob->slug) }}" class="flex gap-3 items-start group">
+                                    <div class="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
+                                        <img src="{{ $ob->image }}" alt="{{ $ob->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <span class="text-[10px] text-[#1a5c2a] font-bold">{{ $ob->tag }}</span>
+                                        <p class="text-xs font-semibold text-gray-800 line-clamp-2 leading-snug mt-0.5 group-hover:text-[#1a5c2a]">{{ $ob->title }}</p>
+                                        <span class="text-[10px] text-gray-400">{{ $ob->release_date }}</span>
+                                    </div>
+                                </a>
+                            @endforeach
+                        </div>
                     </div>
-                </div>
+                @endif
             </aside>
         </div>
     </div>

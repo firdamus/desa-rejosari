@@ -1,6 +1,9 @@
 @extends('frontend.layouts.app')
 
-@section('title', $product->name . ' — Lapak Desa Rejosari')
+@section('title', $product->name . ' — Lapak ' . ($siteSettings['village_name'] ?? 'Desa Rejosari'))
+@section('meta_description', $product->description)
+@section('og_image', $product->image)
+@section('og_type', 'product')
 
 @section('content')
 @php

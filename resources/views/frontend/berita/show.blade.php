@@ -1,8 +1,17 @@
 @extends('frontend.layouts.app')
 
-@section('title', $berita->title . ' — Berita Desa Rejosari')
+@section('title', $berita->title . ' — Berita ' . ($siteSettings['village_name'] ?? 'Desa Rejosari'))
+@section('meta_description', $berita->description)
+@section('og_image', $berita->image)
+@section('og_type', 'article')
 
 @section('content')
+@php
+    $hasHtml = (bool) preg_match('/<(p|br|div|ul|ol|li|h[1-6]|strong|em|b|i|u)\b/i', $berita->content);
+    $safeHtml = $hasHtml
+        ? strip_tags($berita->content, '<p><br><div><ul><ol><li><h3><h4><strong><b><em><i><u>')
+        : '';
+@endphp
 <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6 pb-16 space-y-6" id="berita-detail-page">
     <div class="flex items-center gap-2 text-sm text-gray-500">
         <a href="{{ route('berita.index') }}" class="inline-flex items-center gap-1.5 text-[#1a5c2a] hover:text-[#134520] font-semibold">
@@ -25,7 +34,7 @@
             <div class="flex flex-wrap gap-3 text-xs text-gray-400 font-medium">
                 <span>{{ $berita->author }}</span>
                 <span>{{ $berita->published_date }}</span>
-                <span>{{ $berita->views }} dibaca</span>
+                <span>{{ number_format($berita->views, 0, ',', '.') }} dibaca</span>
             </div>
 
             <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 leading-tight">{{ $berita->title }}</h1>
@@ -35,10 +44,14 @@
                 {{ $berita->description }}
             </p>
 
-            <div class="text-sm sm:text-base text-gray-700 leading-relaxed space-y-4">
-                @foreach(preg_split('/\R\R+/', $berita->content) as $paragraph)
-                    <p>{{ $paragraph }}</p>
-                @endforeach
+            <div class="text-sm sm:text-base text-gray-700 leading-relaxed space-y-4 [&_h3]:text-lg [&_h3]:font-extrabold [&_h3]:text-gray-900 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5">
+                @if($hasHtml)
+                    {!! $safeHtml !!}
+                @else
+                    @foreach(preg_split('/\R\R+/', $berita->content) as $paragraph)
+                        <p>{{ $paragraph }}</p>
+                    @endforeach
+                @endif
             </div>
 
             <div class="flex gap-3 pt-2">
@@ -60,7 +73,7 @@
                     <div class="flex justify-between border-b border-white/10 pb-1.5"><span>Penulis</span><span class="font-semibold text-white">{{ $berita->author }}</span></div>
                     <div class="flex justify-between border-b border-white/10 pb-1.5"><span>Tanggal</span><span class="font-semibold text-white">{{ $berita->published_date }}</span></div>
                     <div class="flex justify-between border-b border-white/10 pb-1.5"><span>Kategori</span><span class="font-semibold text-white">{{ $berita->category }}</span></div>
-                    <div class="flex justify-between"><span>Dibaca</span><span class="font-semibold text-white">{{ $berita->views }}x</span></div>
+                    <div class="flex justify-between"><span>Dibaca</span><span class="font-semibold text-white">{{ number_format($berita->views, 0, ',', '.') }}x</span></div>
                 </div>
             </div>
 

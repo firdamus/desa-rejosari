@@ -12,6 +12,12 @@ class SaranMasukan extends Model
         'category',
         'message',
         'status',
+        'response',
+        'responded_at',
         'submitted_date',
+    ];
+
+    protected $casts = [
+        'responded_at' => 'datetime',
     ];
 }

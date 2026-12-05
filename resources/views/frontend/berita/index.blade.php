@@ -1,6 +1,6 @@
 @extends('frontend.layouts.app')
 
-@section('title', 'Berita Desa — Portal Desa Rejosari')
+@section('title', 'Berita Desa — Portal ' . ($siteSettings['village_name'] ?? 'Desa Rejosari'))
 
 @section('content')
 <div class="pb-16" id="berita-section-container">
@@ -19,7 +19,7 @@
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {{-- Featured Berita --}}
-        @if($featuredNews && $search === '' && $category === 'Semua')
+        @if($showFeatured && $featuredNews)
             <section class="grid grid-cols-1 lg:grid-cols-2 gap-0 bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm">
                 <div class="relative h-64 lg:h-auto overflow-hidden bg-gray-100">
                     <img src="{{ $featuredNews->image }}" alt="{{ $featuredNews->title }}" class="w-full h-full object-cover" />
@@ -29,7 +29,10 @@
                     </div>
                 </div>
                 <div class="p-6 sm:p-8 flex flex-col justify-center space-y-4">
-                    <div class="text-xs text-gray-400">{{ $featuredNews->published_date }}</div>
+                    <div class="flex items-center gap-3 text-xs text-gray-400">
+                        <span>{{ $featuredNews->published_date }}</span>
+                        <span>&bull; {{ number_format($featuredNews->views, 0, ',', '.') }} dibaca</span>
+                    </div>
                     <a href="{{ route('berita.show', $featuredNews->slug) }}" class="text-xl sm:text-2xl font-bold text-gray-900 hover:text-[#1a5c2a] transition-colors leading-tight">
                         {{ $featuredNews->title }}
                     </a>
@@ -81,7 +84,7 @@
                 </div>
 
                 <p class="text-xs text-gray-400">
-                    Menampilkan <strong>{{ $beritas->total() }}</strong> berita dari total {{ $totalAllBerita }} rilis
+                    Menampilkan <strong>{{ $beritas->total() }}</strong> berita lainnya dari total {{ $totalAllBerita }} rilis
                     @if($search !== '' || $category !== 'Semua')
                         <a href="{{ route('berita.index') }}" class="ml-2 text-[#1a5c2a] hover:underline font-semibold">Hapus Filter</a>
                     @endif
@@ -89,7 +92,7 @@
 
                 @if($beritas->isEmpty())
                     <div class="text-center py-16 bg-white border border-dashed border-gray-200 rounded-xl">
-                        <p class="text-gray-500 font-medium">Tidak ditemukan berita.</p>
+                        <p class="text-gray-500 font-medium">Tidak ditemukan berita lainnya.</p>
                         <p class="text-xs text-gray-400 mt-1">Coba kata kunci atau kategori lain.</p>
                     </div>
                 @else
@@ -104,7 +107,10 @@
                                 <div class="p-4 flex-1 flex flex-col gap-2">
                                     <div class="flex items-center text-[11px] text-gray-400 gap-3">
                                         <span>{{ $news->published_date }}</span>
-                                        <span>{{ $news->views }}</span>
+                                        <span class="inline-flex items-center gap-1">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                            {{ number_format($news->views, 0, ',', '.') }} dibaca
+                                        </span>
                                     </div>
                                     <h4 class="font-bold text-gray-900 group-hover:text-[#1a5c2a] transition-colors line-clamp-2 text-sm flex-1">{{ $news->title }}</h4>
                                     <p class="text-xs text-gray-500 line-clamp-2">{{ $news->description }}</p>
@@ -147,8 +153,11 @@
                 <form action="{{ route('newsletter.store') }}" method="POST" class="bg-[#1a5c2a] rounded-xl p-5 text-white space-y-3">
                     @csrf
                     <h3 class="font-bold text-sm">Dapatkan Info Terbaru</h3>
-                    <p class="text-xs text-emerald-200 leading-relaxed">Berlangganan newsletter untuk menerima berita dan informasi penting dari Desa Rejosari.</p>
+                    <p class="text-xs text-emerald-200 leading-relaxed">Berlangganan newsletter untuk menerima berita dan informasi penting dari {{ $siteSettings['village_name'] }}.</p>
                     <input type="email" name="email" required placeholder="Masukkan email Anda" class="w-full px-3 py-2 rounded-lg text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-300" />
+                    @error('email', 'newsletter')
+                        <p class="text-[11px] text-amber-300 font-semibold">{{ $message }}</p>
+                    @enderror
                     <button type="submit" class="w-full py-2 bg-amber-400 hover:bg-amber-500 text-gray-900 font-bold rounded-lg text-sm transition-all cursor-pointer">
                         Berlangganan &rarr;
                     </button>

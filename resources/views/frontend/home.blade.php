@@ -1,6 +1,10 @@
 @extends('frontend.layouts.app')
 
-@section('title', 'Beranda — Portal Resmi Desa Rejosari')
+@section('title', 'Beranda — Portal Resmi ' . ($siteSettings['village_name'] ?? 'Desa Rejosari'))
+
+@push('head')
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+@endpush
 
 @section('content')
 <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6">
@@ -13,23 +17,23 @@
                 <div class="lg:col-span-6 p-6 sm:p-10 lg:p-12 flex flex-col items-start justify-center space-y-6 scroll-reveal-left">
                     <div class="inline-flex items-center gap-2 bg-white border border-emerald-200/80 px-3.5 py-1.5 rounded-full shadow-xxs">
                         <span class="w-2 h-2 rounded-full bg-[#1a5c2a] inline-block animate-pulse"></span>
-                        <p class="text-[#1a5c2a] text-xs font-bold tracking-wide uppercase">Pemerintah Desa Rejosari &bull; Kec. Belitang Jaya</p>
+                        <p class="text-[#1a5c2a] text-xs font-bold tracking-wide uppercase">{{ $siteSettings['hero_badge'] }}</p>
                     </div>
 
                     <div class="space-y-3">
                         <h1 class="text-3xl sm:text-5xl font-black text-gray-950 leading-[1.12] tracking-tight">
-                            Portal Informasi &amp; Layanan
-                            <span class="text-[#1a5c2a] block mt-1">Desa Rejosari</span>
+                            {{ $siteSettings['hero_title'] }}
+                            <span class="text-[#1a5c2a] block mt-1">{{ $siteSettings['village_name'] }}</span>
                         </h1>
                         <p class="text-gray-600 text-sm sm:text-[15px] leading-relaxed max-w-xl">
-                            Mewujudkan tata kelola pemerintahan desa yang transparan, akuntabel, dan responsif berbasis pelayanan digital guna mendorong kemandirian ekonomi, pelestarian budaya, serta kesejahteraan masyarakat Desa Rejosari secara berkelanjutan.
+                            {{ $siteSettings['hero_subtitle'] }}
                         </p>
                     </div>
 
                     <div class="flex flex-wrap gap-3 pt-1">
-                        <a href="{{ route('tentang.index', 'profil-sejarah') }}"
+                        <a href="{{ route('surat.index') }}"
                            class="inline-flex items-center gap-2 px-6 py-3 bg-[#1a5c2a] hover:bg-[#134520] text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition-all text-sm">
-                            <span>Profil Desa</span>
+                            <span>Layanan Surat Online</span>
                             <span aria-hidden="true">&rarr;</span>
                         </a>
                         <a href="{{ route('lapak.index') }}"
@@ -42,11 +46,11 @@
                     <div class="grid grid-cols-3 gap-3 w-full pt-4 border-t border-emerald-900/10">
                         <div>
                             <span class="block text-xs font-extrabold text-[#1a5c2a]">Transparan</span>
-                            <span class="block text-[11px] text-gray-500 mt-0.5">Data &amp; publikasi resmi</span>
+                            <span class="block text-[11px] text-gray-500 mt-0.5">Data &amp; APBDes terbuka</span>
                         </div>
                         <div>
                             <span class="block text-xs font-extrabold text-[#1a5c2a]">Terintegrasi</span>
-                            <span class="block text-[11px] text-gray-500 mt-0.5">Akses informasi publik</span>
+                            <span class="block text-[11px] text-gray-500 mt-0.5">Layanan surat digital</span>
                         </div>
                         <div>
                             <span class="block text-xs font-extrabold text-[#1a5c2a]">Inklusif</span>
@@ -66,7 +70,7 @@
                                 <h2 class="text-white font-extrabold text-lg sm:text-xl leading-snug mb-1.5">{{ $slide['title'] }}</h2>
                                 <p class="text-emerald-50/90 text-xs sm:text-sm leading-relaxed line-clamp-2 max-w-lg">{{ $slide['subtitle'] }}</p>
                                 <a href="{{ $slide['route'] }}" class="mt-4 inline-flex items-center gap-1.5 text-xs text-white bg-white/15 backdrop-blur-xs border border-white/35 px-4 py-2 rounded-lg hover:bg-white/25 transition-all font-semibold">
-                                    Baca Selengkapnya &rarr;
+                                    {{ $slide['label'] ?? 'Baca Selengkapnya' }} &rarr;
                                 </a>
                             </div>
                         </div>
@@ -96,29 +100,33 @@
                         <span class="text-[11px] font-bold uppercase tracking-widest text-[#1a5c2a]">Profil Singkat Wilayah</span>
                         <h2 class="text-2xl font-black text-gray-900 mt-1 flex items-center gap-2.5">
                             <span class="w-1.5 h-6 bg-[#1a5c2a] rounded-full inline-block"></span>
-                            Tentang Desa Rejosari
+                            Tentang {{ $siteSettings['village_name'] }}
                         </h2>
                     </div>
                     <p class="text-gray-600 text-sm leading-relaxed">
-                        Desa Rejosari merupakan wilayah administratif di Kecamatan Belitang Jaya, Kabupaten Ogan Komering Ulu (OKU) Timur, Provinsi Sumatera Selatan. Didukung potensi agraris yang produktif, pembangunan infrastruktur berkelanjutan, serta semangat gotong royong masyarakat, Pemerintah Desa Rejosari berkomitmen menghadirkan layanan publik yang cepat, terbuka, dan berorientasi pada kesejahteraan warga.
+                        {{ $siteSettings['about_short'] }}
                     </p>
                     <div class="flex flex-wrap gap-2 pt-1">
                         <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-[11px] font-semibold border border-emerald-100">Tata Kelola Akuntabel</span>
                         <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-[11px] font-semibold border border-emerald-100">Potensi Agraris &amp; Pangan</span>
                         <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-[11px] font-semibold border border-amber-100">Pemberdayaan UMKM</span>
                     </div>
-                    <div class="pt-1">
+                    <div class="pt-1 flex flex-wrap gap-2.5">
                         <a href="{{ route('tentang.index', 'profil-sejarah') }}"
                            class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1a5c2a] hover:bg-[#134520] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-all">
                             Pelajari Profil &amp; Sejarah &rarr;
                         </a>
+                        <a href="{{ route('apbdes.index') }}"
+                           class="inline-flex items-center gap-2 px-4 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs sm:text-sm font-semibold rounded-xl transition-all">
+                            Transparansi APBDes
+                        </a>
                     </div>
                 </div>
                 <div class="w-full sm:w-56 h-48 sm:h-56 rounded-2xl overflow-hidden flex-shrink-0 shadow-md relative border border-gray-100">
-                    <img src="{{ asset('images/kantor-desa-rejosari-baru.jpg') }}" alt="Kantor Desa Rejosari" class="w-full h-full object-cover" />
+                    <img src="{{ asset('images/kantor-desa-rejosari-baru.jpg') }}" alt="Kantor {{ $siteSettings['village_name'] }}" class="w-full h-full object-cover" />
                     <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-3">
                         <span class="text-[10px] font-bold text-white block">Kantor Pemerintah Desa</span>
-                        <span class="text-[10px] text-emerald-200 block">Kec. Belitang Jaya, OKU Timur</span>
+                        <span class="text-[10px] text-emerald-200 block">{{ $siteSettings['district_name'] }}, OKU Timur</span>
                     </div>
                 </div>
             </div>
@@ -134,9 +142,9 @@
                     </div>
                     @php
                         $layananCepat = [
-                            ['label' => 'Surat Pengantar', 'route' => route('tentang.index', 'saran'), 'icon' => 'doc'],
-                            ['label' => 'Surat Keterangan', 'route' => route('tentang.index', 'saran'), 'icon' => 'doc'],
-                            ['label' => 'Aspirasi Warga', 'route' => route('tentang.index', 'saran'), 'icon' => 'users'],
+                            ['label' => 'Surat Pengantar', 'route' => route('surat.index', ['jenis' => 'Surat Pengantar RT/RW & Desa']), 'icon' => 'doc'],
+                            ['label' => 'Surat Keterangan', 'route' => route('surat.index', ['jenis' => 'Surat Keterangan Domisili']), 'icon' => 'doc'],
+                            ['label' => 'Transparansi APBDes', 'route' => route('apbdes.index'), 'icon' => 'chart'],
                             ['label' => 'Lapak UMKM', 'route' => route('lapak.index'), 'icon' => 'shop'],
                             ['label' => 'Berita & Info', 'route' => route('berita.index'), 'icon' => 'megaphone'],
                             ['label' => 'Data Monografi', 'route' => route('monografi.index'), 'icon' => 'info'],
@@ -149,8 +157,8 @@
                                 <div class="p-2 bg-white group-hover:bg-emerald-100 rounded-lg shadow-xxs transition-colors text-[#1a5c2a]">
                                     @if($layanan['icon'] === 'doc')
                                         <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                    @elseif($layanan['icon'] === 'users')
-                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                    @elseif($layanan['icon'] === 'chart')
+                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                                     @elseif($layanan['icon'] === 'shop')
                                         <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
                                     @elseif($layanan['icon'] === 'megaphone')
@@ -175,8 +183,8 @@
         <section class="bg-gradient-to-r from-[#123d1d] via-[#1a5c2a] to-emerald-800 rounded-3xl p-6 sm:p-8 shadow-lg scroll-reveal-scale">
             <div class="text-center mb-6 space-y-1">
                 <span class="text-[11px] font-bold uppercase tracking-widest text-amber-300">Ringkasan Data Monografi</span>
-                <h3 class="text-white font-black text-xl sm:text-2xl tracking-tight">Desa Rejosari dalam Angka</h3>
-                <p class="text-xs text-emerald-100/80">Gambaran umum kependudukan dan pembagian wilayah administratif Desa Rejosari</p>
+                <h3 class="text-white font-black text-xl sm:text-2xl tracking-tight">{{ $siteSettings['village_name'] }} dalam Angka</h3>
+                <p class="text-xs text-emerald-100/80">Gambaran umum kependudukan dan pembagian wilayah administratif {{ $siteSettings['village_name'] }}</p>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
                 <div class="bg-white/10 backdrop-blur-xs border border-white/10 rounded-2xl p-4 text-center text-white">
@@ -195,12 +203,12 @@
                     <div class="text-[11px] text-emerald-200/90 font-medium">Administratif</div>
                 </div>
                 <div class="bg-white/10 backdrop-blur-xs border border-white/10 rounded-2xl p-4 text-center text-white">
-                    <div class="text-2xl sm:text-3xl font-black tracking-tight">6</div>
+                    <div class="text-2xl sm:text-3xl font-black tracking-tight">{{ $dusunCount }}</div>
                     <div class="text-xs font-bold mt-1">Dusun</div>
                     <div class="text-[11px] text-emerald-200/90 font-medium">Wilayah Dusun</div>
                 </div>
                 <div class="col-span-2 sm:col-span-1 bg-white/10 backdrop-blur-xs border border-white/10 rounded-2xl p-4 text-center text-white">
-                    <div class="text-2xl sm:text-3xl font-black tracking-tight">10 / 42</div>
+                    <div class="text-2xl sm:text-3xl font-black tracking-tight">{{ $siteSettings['rw_count'] ?? '12' }} / {{ $siteSettings['rt_count'] ?? '42' }}</div>
                     <div class="text-xs font-bold mt-1">RW / RT</div>
                     <div class="text-[11px] text-emerald-200/90 font-medium">Satuan Lingkungan</div>
                 </div>
@@ -223,25 +231,31 @@
                     </a>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                    @foreach($recentBerita as $news)
-                        <a href="{{ route('berita.show', $news->slug) }}"
-                           class="group bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-xs hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col">
-                            <div class="relative h-44 overflow-hidden bg-gray-100">
-                                <img src="{{ $news->image }}" alt="{{ $news->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                                <div class="absolute top-3 left-3">
-                                    <span class="px-2.5 py-0.5 bg-white/95 text-emerald-800 text-[10px] font-bold rounded-md shadow-sm">{{ $news->category }}</span>
+                @if($recentBerita->isEmpty())
+                    <div class="bg-white border border-dashed border-gray-200 rounded-2xl p-10 text-center text-xs text-gray-400">
+                        Belum ada publikasi berita desa terbaru.
+                    </div>
+                @else
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                        @foreach($recentBerita as $news)
+                            <a href="{{ route('berita.show', $news->slug) }}"
+                               class="group bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-xs hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col">
+                                <div class="relative h-44 overflow-hidden bg-gray-100">
+                                    <img src="{{ $news->image }}" alt="{{ $news->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                                    <div class="absolute top-3 left-3">
+                                        <span class="px-2.5 py-0.5 bg-white/95 text-emerald-800 text-[10px] font-bold rounded-md shadow-sm">{{ $news->category }}</span>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="p-4 flex-1 flex flex-col gap-2">
-                                <span class="text-[11px] text-gray-400 font-medium">{{ $news->published_date }}</span>
-                                <h3 class="font-bold text-gray-900 text-sm group-hover:text-[#1a5c2a] transition-colors line-clamp-2 leading-snug">{{ $news->title }}</h3>
-                                <p class="text-xs text-gray-500 line-clamp-2 leading-relaxed flex-1">{{ $news->description }}</p>
-                                <span class="text-xs font-bold text-[#1a5c2a] flex items-center gap-1 pt-2 border-t border-gray-50 mt-auto">Baca Selengkapnya &rarr;</span>
-                            </div>
-                        </a>
-                    @endforeach
-                </div>
+                                <div class="p-4 flex-1 flex flex-col gap-2">
+                                    <span class="text-[11px] text-gray-400 font-medium">{{ $news->published_date }}</span>
+                                    <h3 class="font-bold text-gray-900 text-sm group-hover:text-[#1a5c2a] transition-colors line-clamp-2 leading-snug">{{ $news->title }}</h3>
+                                    <p class="text-xs text-gray-500 line-clamp-2 leading-relaxed flex-1">{{ $news->description }}</p>
+                                    <span class="text-xs font-bold text-[#1a5c2a] flex items-center gap-1 pt-2 border-t border-gray-50 mt-auto">Baca Selengkapnya &rarr;</span>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
             </div>
 
             <div class="lg:col-span-4 space-y-5">
@@ -255,17 +269,13 @@
                     </div>
                 </div>
                 <div class="space-y-3">
-                    @foreach($agendaItems as $keg)
-                        @php
-                            $parts = explode(' ', $keg->date);
-                            $day = $parts[0] ?? '01';
-                            $month = isset($parts[1]) ? substr($parts[1], 0, 3) : 'JAN';
-                        @endphp
+                    @forelse($agendaItems as $keg)
+                        @php $cal = $keg->calendar_parts; @endphp
                         <div class="bg-white border border-gray-100 rounded-2xl p-4 flex gap-4 shadow-xs hover:shadow-md hover:border-emerald-100 transition-all">
                             <div class="flex-shrink-0 w-13 text-center">
                                 <div class="bg-gradient-to-b from-[#1a5c2a] to-emerald-800 text-white rounded-xl py-2 shadow-xs">
-                                    <span class="block text-lg font-black leading-none">{{ $day }}</span>
-                                    <span class="block text-[10px] font-bold uppercase text-amber-300 mt-0.5">{{ $month }}</span>
+                                    <span class="block text-lg font-black leading-none">{{ $cal['day'] }}</span>
+                                    <span class="block text-[10px] font-bold uppercase text-amber-300 mt-0.5">{{ $cal['month'] }}</span>
                                 </div>
                             </div>
                             <div class="flex-1 min-w-0">
@@ -274,7 +284,11 @@
                                 <p class="text-[11px] text-gray-400 mt-1 truncate">{{ $keg->time }} &bull; {{ $keg->location }}</p>
                             </div>
                         </div>
-                    @endforeach
+                    @empty
+                        <div class="bg-white border border-dashed border-gray-200 rounded-2xl p-8 text-center text-xs text-gray-400">
+                            Belum ada agenda kegiatan terjadwal.
+                        </div>
+                    @endforelse
                 </div>
                 <a href="{{ route('tentang.index', 'kegiatan') }}"
                    class="w-full py-2.5 border border-[#1a5c2a] text-[#1a5c2a] hover:bg-[#1a5c2a] hover:text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2">
@@ -283,41 +297,41 @@
             </div>
         </section>
 
-        {{-- PETA DESA --}}
+        {{-- PETA GEOTAGGING DESA --}}
         <section class="space-y-5 scroll-reveal">
-            <div>
-                <span class="text-[11px] font-bold uppercase tracking-widest text-[#1a5c2a]">Lokasi &amp; Geografis</span>
-                <h2 class="text-xl sm:text-2xl font-black text-gray-900 flex items-center gap-2 mt-0.5">
-                    <span class="w-1.5 h-6 bg-[#1a5c2a] rounded-full inline-block"></span>
-                    Peta Wilayah Desa Rejosari
-                </h2>
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-widest text-[#1a5c2a]">Lokasi &amp; Geotagging Wilayah</span>
+                    <h2 class="text-xl sm:text-2xl font-black text-gray-900 flex items-center gap-2 mt-0.5">
+                        <span class="w-1.5 h-6 bg-[#1a5c2a] rounded-full inline-block"></span>
+                        Peta Geotagging {{ $siteSettings['village_name'] }}
+                    </h2>
+                </div>
+                <span class="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-emerald-900 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl w-fit">
+                    GPS: {{ $siteSettings['latitude'] }}, {{ $siteSettings['longitude'] }} &bull; {{ $siteSettings['elevation'] }}
+                </span>
             </div>
             <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm">
-                <div class="w-full h-80 sm:h-96">
-                    <iframe
-                        title="Peta Desa Rejosari, Kec. Belitang Jaya, Kab. OKU Timur"
-                        src="https://maps.google.com/maps?q=Desa+Rejosari,+Kecamatan+Belitang+Jaya,+OKU+Timur,+Sumatera+Selatan&t=&z=14&ie=UTF8&iwloc=&output=embed"
-                        width="100%"
-                        height="100%"
-                        style="border:0;"
-                        allowfullscreen
-                        loading="lazy"
-                        referrerpolicy="no-referrer-when-downgrade">
-                    </iframe>
-                </div>
+                <div id="home-geotag-map" class="w-full h-80 sm:h-96 z-10 relative"></div>
                 <div class="p-4 sm:px-6 bg-emerald-50/80 border-t border-emerald-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
                         <div class="p-2.5 bg-[#1a5c2a] rounded-xl flex-shrink-0 text-white shadow-xs">
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         </div>
                         <div>
-                            <p class="text-xs sm:text-sm font-bold text-[#1a5c2a]">Desa Rejosari, Kecamatan Belitang Jaya, Kabupaten OKU Timur</p>
-                            <p class="text-[11px] text-gray-600">Provinsi Sumatera Selatan &bull; Pusat Pelayanan Administrasi Pemerintahan Desa</p>
+                            <p class="text-xs sm:text-sm font-bold text-[#1a5c2a]">{{ $siteSettings['geotag_label'] }} &mdash; {{ $siteSettings['district_name'] }}</p>
+                            <p class="text-[11px] text-gray-600">{{ $siteSettings['address'] }}</p>
                         </div>
                     </div>
-                    <a href="{{ route('monografi.index', 'prasarana') }}" class="text-xs font-bold text-[#1a5c2a] hover:underline shrink-0">
-                        Lihat Data Prasarana &rarr;
-                    </a>
+                    <div class="flex items-center gap-3 shrink-0">
+                        <a href="https://www.google.com/maps?q={{ $siteSettings['latitude'] }},{{ $siteSettings['longitude'] }}" target="_blank" rel="noopener noreferrer"
+                           class="px-3.5 py-2 bg-[#1a5c2a] hover:bg-[#134520] text-white text-xs font-bold rounded-xl transition-all">
+                            Buka di Google Maps &rarr;
+                        </a>
+                        <a href="{{ route('monografi.index', 'prasarana') }}" class="text-xs font-bold text-[#1a5c2a] hover:underline">
+                            Data Prasarana
+                        </a>
+                    </div>
                 </div>
             </div>
         </section>
@@ -333,25 +347,31 @@
                     </h2>
                 </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                @foreach($banners as $banner)
-                    <a href="{{ route('banner.show', $banner->slug) }}"
-                       class="group bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-xs hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col">
-                        <div class="relative h-44 overflow-hidden bg-gray-100">
-                            <img src="{{ $banner->image }}" alt="{{ $banner->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                            <div class="absolute top-3 left-3">
-                                <span class="px-2.5 py-0.5 bg-[#1a5c2a]/90 text-white text-[10px] font-bold rounded-md shadow-sm">{{ $banner->tag }}</span>
+            @if($banners->isEmpty())
+                <div class="bg-white border border-dashed border-gray-200 rounded-2xl p-10 text-center text-xs text-gray-400">
+                    Belum ada info terkini yang dipublikasikan.
+                </div>
+            @else
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    @foreach($banners as $banner)
+                        <a href="{{ route('banner.show', $banner->slug) }}"
+                           class="group bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-xs hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col">
+                            <div class="relative h-44 overflow-hidden bg-gray-100">
+                                <img src="{{ $banner->image }}" alt="{{ $banner->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                                <div class="absolute top-3 left-3">
+                                    <span class="px-2.5 py-0.5 bg-[#1a5c2a]/90 text-white text-[10px] font-bold rounded-md shadow-sm">{{ $banner->tag }}</span>
+                                </div>
                             </div>
-                        </div>
-                        <div class="p-4 flex-1 flex flex-col gap-2">
-                            <span class="text-[11px] text-gray-400 font-medium">{{ $banner->release_date }}</span>
-                            <h3 class="font-bold text-gray-900 text-sm group-hover:text-[#1a5c2a] transition-colors line-clamp-2 leading-snug">{{ $banner->title }}</h3>
-                            <p class="text-xs text-gray-500 line-clamp-2 leading-relaxed flex-1">{{ $banner->description }}</p>
-                            <span class="text-xs font-bold text-[#1a5c2a] flex items-center gap-1 pt-2 border-t border-gray-50 mt-auto">Baca Selengkapnya &rarr;</span>
-                        </div>
-                    </a>
-                @endforeach
-            </div>
+                            <div class="p-4 flex-1 flex flex-col gap-2">
+                                <span class="text-[11px] text-gray-400 font-medium">{{ $banner->release_date }}</span>
+                                <h3 class="font-bold text-gray-900 text-sm group-hover:text-[#1a5c2a] transition-colors line-clamp-2 leading-snug">{{ $banner->title }}</h3>
+                                <p class="text-xs text-gray-500 line-clamp-2 leading-relaxed flex-1">{{ $banner->description }}</p>
+                                <span class="text-xs font-bold text-[#1a5c2a] flex items-center gap-1 pt-2 border-t border-gray-50 mt-auto">Baca Selengkapnya &rarr;</span>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
         </section>
 
         {{-- NEWSLETTER --}}
@@ -368,22 +388,28 @@
                         </div>
                     </div>
                     <p class="text-gray-600 text-xs sm:text-sm leading-relaxed">
-                        Dapatkan pembaruan resmi mengenai kebijakan pemerintahan desa, jadwal kegiatan masyarakat, serta perkembangan pembangunan Desa Rejosari langsung melalui surat elektronik Anda.
+                        Dapatkan pembaruan resmi mengenai kebijakan pemerintahan desa, jadwal kegiatan masyarakat, serta perkembangan pembangunan {{ $siteSettings['village_name'] }} langsung melalui surat elektronik Anda.
                     </p>
                 </div>
-                <form action="{{ route('newsletter.store') }}" method="POST" class="lg:col-span-5 flex flex-col sm:flex-row gap-2.5">
-                    @csrf
-                    <input
-                        type="email"
-                        name="email"
-                        required
-                        placeholder="Masukkan alamat email Anda"
-                        class="flex-1 px-4 py-3 border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#1a5c2a]/30 focus:border-[#1a5c2a] bg-white"
-                    />
-                    <button type="submit" class="px-5 py-3 bg-[#1a5c2a] hover:bg-[#134520] text-white font-bold rounded-xl text-xs sm:text-sm shadow-xs transition-all whitespace-nowrap cursor-pointer">
-                        Berlangganan
-                    </button>
-                </form>
+                <div class="lg:col-span-5 space-y-1.5">
+                    <form action="{{ route('newsletter.store') }}" method="POST" class="flex flex-col sm:flex-row gap-2.5">
+                        @csrf
+                        <input
+                            type="email"
+                            name="email"
+                            value="{{ old('email') }}"
+                            required
+                            placeholder="Masukkan alamat email Anda"
+                            class="flex-1 px-4 py-3 border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#1a5c2a]/30 focus:border-[#1a5c2a] bg-white"
+                        />
+                        <button type="submit" class="px-5 py-3 bg-[#1a5c2a] hover:bg-[#134520] text-white font-bold rounded-xl text-xs sm:text-sm shadow-xs transition-all whitespace-nowrap cursor-pointer">
+                            Berlangganan
+                        </button>
+                    </form>
+                    @error('email', 'newsletter')
+                        <p class="text-xs text-red-600 font-semibold">{{ $message }}</p>
+                    @enderror
+                </div>
             </div>
         </section>
 
@@ -392,33 +418,50 @@
 @endsection
 
 @push('scripts')
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+    // Hero Slider
     const slides = document.querySelectorAll('.hero-slide');
     const dots = document.querySelectorAll('.hero-dot');
-    if (!slides.length) return;
-    let current = 0;
-
-    function showSlide(index) {
-        current = (index + slides.length) % slides.length;
-        slides.forEach((s, i) => {
-            s.classList.toggle('opacity-100', i === current);
-            s.classList.toggle('opacity-0', i !== current);
-            s.classList.toggle('pointer-events-none', i !== current);
-        });
-        dots.forEach((d, i) => {
-            d.classList.toggle('w-6', i === current);
-            d.classList.toggle('bg-amber-400', i === current);
-            d.classList.toggle('w-1.5', i !== current);
-            d.classList.toggle('bg-white/55', i !== current);
-        });
+    if (slides.length) {
+        let current = 0;
+        function showSlide(index) {
+            current = (index + slides.length) % slides.length;
+            slides.forEach((s, i) => {
+                s.classList.toggle('opacity-100', i === current);
+                s.classList.toggle('opacity-0', i !== current);
+                s.classList.toggle('pointer-events-none', i !== current);
+            });
+            dots.forEach((d, i) => {
+                d.classList.toggle('w-6', i === current);
+                d.classList.toggle('bg-amber-400', i === current);
+                d.classList.toggle('w-1.5', i !== current);
+                d.classList.toggle('bg-white/55', i !== current);
+            });
+        }
+        document.getElementById('hero-prev')?.addEventListener('click', () => showSlide(current - 1));
+        document.getElementById('hero-next')?.addEventListener('click', () => showSlide(current + 1));
+        dots.forEach((d, i) => d.addEventListener('click', () => showSlide(i)));
+        if (slides.length > 1) {
+            setInterval(() => showSlide(current + 1), 5000);
+        }
     }
 
-    document.getElementById('hero-prev')?.addEventListener('click', () => showSlide(current - 1));
-    document.getElementById('hero-next')?.addEventListener('click', () => showSlide(current + 1));
-    dots.forEach((d, i) => d.addEventListener('click', () => showSlide(i)));
-
-    setInterval(() => showSlide(current + 1), 5000);
+    // Interactive Geotagging Map (Leaflet)
+    const mapEl = document.getElementById('home-geotag-map');
+    if (mapEl && typeof L !== 'undefined') {
+        const lat = {{ (float) ($siteSettings['latitude'] ?? -4.1639) }};
+        const lng = {{ (float) ($siteSettings['longitude'] ?? 104.6821) }};
+        const zoom = {{ (int) ($siteSettings['map_zoom'] ?? 14) }};
+        const map = L.map(mapEl, { scrollWheelZoom: false }).setView([lat, lng], zoom);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+        L.marker([lat, lng]).addTo(map)
+            .bindPopup(`<strong>{{ e($siteSettings['geotag_label'] ?? 'Kantor Desa Rejosari') }}</strong><br>{{ e($siteSettings['district_name'] ?? 'Kec. Belitang Jaya') }}, OKU Timur<br><small>GPS: ${lat}, ${lng}</small>`)
+            .openPopup();
+    }
 });
 </script>
 @endpush

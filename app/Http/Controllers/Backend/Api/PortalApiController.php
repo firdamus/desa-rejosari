@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Backend\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Apbdes;
 use App\Models\Banner;
 use App\Models\Berita;
 use App\Models\Galeri;
+use App\Models\HeroSlide;
 use App\Models\Kegiatan;
 use App\Models\Monografi;
 use App\Models\Newsletter;
@@ -13,11 +15,24 @@ use App\Models\Pejabat;
 use App\Models\Pelapak;
 use App\Models\Product;
 use App\Models\SaranMasukan;
+use App\Models\Setting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class PortalApiController extends Controller
 {
+    public function settings(): JsonResponse
+    {
+        return response()->json(['data' => Setting::allSettings()]);
+    }
+
+    public function heroSlides(): JsonResponse
+    {
+        return response()->json([
+            'data' => HeroSlide::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(),
+        ]);
+    }
+
     public function banners(): JsonResponse
     {
         return response()->json(['data' => Banner::orderByDesc('is_featured')->orderByDesc('id')->get()]);
@@ -52,6 +67,16 @@ class PortalApiController extends Controller
         $sections = Monografi::all()->pluck('data', 'section');
 
         return response()->json(['data' => $sections]);
+    }
+
+    public function apbdes(Request $request): JsonResponse
+    {
+        $query = Apbdes::orderByDesc('tahun')->orderBy('kategori')->orderBy('sort_order');
+        if ($request->filled('tahun')) {
+            $query->where('tahun', (int) $request->tahun);
+        }
+
+        return response()->json(['data' => $query->get()]);
     }
 
     public function pejabats(): JsonResponse
@@ -94,7 +119,13 @@ class PortalApiController extends Controller
 
     public function sarans(): JsonResponse
     {
-        return response()->json(['data' => SaranMasukan::latest()->get()]);
+        // Exclude private email (PII) from public API response
+        $items = SaranMasukan::query()
+            ->select(['id', 'name', 'category', 'message', 'status', 'response', 'responded_at', 'submitted_date', 'created_at'])
+            ->latest()
+            ->get();
+
+        return response()->json(['data' => $items]);
     }
 
     public function storeSaran(Request $request): JsonResponse
@@ -107,7 +138,7 @@ class PortalApiController extends Controller
         ]);
 
         $saran = SaranMasukan::create([
-            'name' => $validated['name'] ?? 'Warga Desa',
+            'name' => trim((string) ($validated['name'] ?? '')) ?: 'Warga Desa',
             'email' => $validated['email'],
             'category' => $validated['category'],
             'message' => $validated['message'],
@@ -117,7 +148,7 @@ class PortalApiController extends Controller
 
         return response()->json([
             'message' => 'Aspirasi berhasil dikirim.',
-            'data' => $saran,
+            'data' => $saran->only(['id', 'name', 'category', 'message', 'status', 'submitted_date', 'created_at']),
         ], 201);
     }
 
@@ -131,7 +162,7 @@ class PortalApiController extends Controller
 
         return response()->json([
             'message' => 'Berhasil berlangganan newsletter Desa Rejosari.',
-            'data' => $newsletter,
+            'data' => $newsletter->only(['id', 'created_at']),
         ], 201);
     }
 }

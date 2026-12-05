@@ -14,11 +14,29 @@ class BeritaController extends Controller
 {
     use HandlesImageUpload;
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        $beritas = Berita::latest()->paginate(10);
+        $q = trim((string) $request->query('q', ''));
+        $category = (string) $request->query('category', '');
 
-        return view('backend.berita.index', compact('beritas'));
+        $categories = Berita::select('category')->distinct()->orderBy('category')->pluck('category');
+        $query = Berita::latest();
+
+        if ($q !== '') {
+            $query->where(function ($sub) use ($q): void {
+                $sub->where('title', 'like', "%{$q}%")
+                    ->orWhere('author', 'like', "%{$q}%")
+                    ->orWhere('description', 'like', "%{$q}%");
+            });
+        }
+
+        if ($category !== '') {
+            $query->where('category', $category);
+        }
+
+        $beritas = $query->paginate(10)->withQueryString();
+
+        return view('backend.berita.index', compact('beritas', 'categories', 'q', 'category'));
     }
 
     public function create(): View
@@ -79,7 +97,7 @@ class BeritaController extends Controller
             'category' => $validated['category'],
             'author' => $validated['author'],
             'published_date' => $validated['published_date'],
-            'image' => $this->resolveImage($request, 'image_file', 'image', $berita->image),
+            'image' => $this->resolveImage($request, 'image_file', 'image', $berita->image, $berita->image),
         ]);
 
         return redirect()->route('admin.berita.index')->with('success', 'Berita berhasil diperbarui.');
@@ -87,6 +105,7 @@ class BeritaController extends Controller
 
     public function destroy(Berita $berita): RedirectResponse
     {
+        $this->deleteUploadedImage($berita->image);
         $berita->delete();
 
         return redirect()->route('admin.berita.index')->with('success', 'Berita berhasil dihapus.');

@@ -1,6 +1,8 @@
 @extends('frontend.layouts.app')
 
-@section('title', $item->title . ' — Galeri Desa Rejosari')
+@section('title', $item->title . ' — Galeri ' . ($siteSettings['village_name'] ?? 'Desa Rejosari'))
+@section('meta_description', $item->description ?? $item->title)
+@section('og_image', $item->image)
 
 @section('content')
 <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6 pb-16 space-y-6">
@@ -9,8 +11,9 @@
     </a>
 
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-        <div class="w-full max-h-[480px] overflow-hidden bg-gray-100">
+        <div class="w-full max-h-[520px] overflow-hidden bg-gray-100 relative group cursor-zoom-in" onclick="document.getElementById('detail-lightbox').classList.remove('hidden')">
             <img src="{{ $item->image }}" alt="{{ $item->title }}" class="w-full h-full object-cover" />
+            <span class="absolute bottom-4 right-4 px-3 py-1.5 bg-black/65 text-white text-xs font-bold rounded-lg">Klik untuk ukuran penuh</span>
         </div>
         <div class="p-6 space-y-4">
             <div class="flex flex-wrap items-center gap-3">
@@ -19,9 +22,13 @@
             </div>
             <h1 class="text-xl sm:text-2xl font-extrabold text-gray-900">{{ $item->title }}</h1>
             <p class="text-sm text-gray-600 leading-relaxed">
-                {{ $item->description ?? 'Dokumentasi foto ini merupakan bagian dari arsip kegiatan dan fasilitas Desa Rejosari.' }}
+                {{ $item->description ?? 'Dokumentasi foto ini merupakan bagian dari arsip kegiatan dan fasilitas ' . ($siteSettings['village_name'] ?? 'Desa Rejosari') . '.' }}
             </p>
         </div>
+    </div>
+
+    <div id="detail-lightbox" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onclick="this.classList.add('hidden')">
+        <img src="{{ $item->image }}" alt="{{ $item->title }}" class="max-w-full max-h-[90vh] object-contain rounded-xl shadow-2xl" />
     </div>
 
     @if($others->isNotEmpty())

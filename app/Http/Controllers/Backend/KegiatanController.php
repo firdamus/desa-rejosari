@@ -10,11 +10,28 @@ use Illuminate\View\View;
 
 class KegiatanController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $kegiatans = Kegiatan::latest()->paginate(10);
+        $q = trim((string) $request->query('q', ''));
+        $status = (string) $request->query('status', '');
 
-        return view('backend.kegiatan.index', compact('kegiatans'));
+        $query = Kegiatan::latest();
+
+        if ($q !== '') {
+            $query->where(function ($sub) use ($q): void {
+                $sub->where('title', 'like', "%{$q}%")
+                    ->orWhere('location', 'like', "%{$q}%")
+                    ->orWhere('organizer', 'like', "%{$q}%");
+            });
+        }
+
+        if ($status !== '') {
+            $query->where('status', $status);
+        }
+
+        $kegiatans = $query->paginate(10)->withQueryString();
+
+        return view('backend.kegiatan.index', compact('kegiatans', 'q', 'status'));
     }
 
     public function create(): View

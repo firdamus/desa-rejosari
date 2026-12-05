@@ -25,21 +25,30 @@
         </div>
     </div>
     <div>
-        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Deskripsi</label>
-        <textarea name="description" rows="4" required class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm">{{ old('description', $banner->description) }}</textarea>
+        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Ringkasan Singkat</label>
+        <textarea name="description" rows="3" required class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm">{{ old('description', $banner->description) }}</textarea>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Upload Gambar</label>
-            <input type="file" name="image_file" accept="image/*" class="w-full text-xs border border-gray-200 rounded-xl p-2" />
-        </div>
-        <div>
-            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">URL / Path Gambar</label>
-            <input type="text" name="image" value="{{ old('image', $banner->image) }}" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" />
+    <div>
+        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Isi Lengkap Info Terkini (Opsional)</label>
+        <textarea name="content" rows="5" placeholder="Tulis penjelasan lengkap info terkini..." class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm">{{ old('content', $banner->content) }}</textarea>
+    </div>
+    <div class="space-y-2">
+        <label class="block text-xs font-bold text-gray-700 uppercase">Preview &amp; Gambar</label>
+        <img id="banner-img-preview" src="{{ old('image', $banner->image) ?: '/images/kantor-desa-rejosari-baru.jpg' }}" alt="Preview" class="h-36 w-full sm:w-64 object-cover rounded-xl border border-gray-200 bg-gray-50" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Upload Gambar</label>
+                <input type="file" name="image_file" accept="image/*" data-preview-target="banner-img-preview" class="w-full text-xs border border-gray-200 rounded-xl p-2" />
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">URL / Path Gambar</label>
+                <input type="text" name="image" value="{{ old('image', $banner->image) }}" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" />
+            </div>
         </div>
     </div>
+    <input type="hidden" name="is_featured" value="0">
     <label class="flex items-center gap-2 text-xs text-gray-700 font-semibold">
-        <input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $banner->is_featured))>
+        <input type="checkbox" name="is_featured" value="1" @checked((bool) old('is_featured', $banner->is_featured))>
         <span>Tampilkan sebagai Info Utama (Featured)</span>
     </label>
     <div class="flex gap-3 pt-2">

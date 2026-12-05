@@ -2,15 +2,19 @@
 
 namespace Database\Seeders;
 
+use App\Models\Apbdes;
 use App\Models\Banner;
 use App\Models\Berita;
 use App\Models\Galeri;
+use App\Models\HeroSlide;
 use App\Models\Kegiatan;
 use App\Models\Monografi;
 use App\Models\Pejabat;
 use App\Models\Pelapak;
 use App\Models\Product;
 use App\Models\SaranMasukan;
+use App\Models\Setting;
+use App\Models\SuratRequest;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -29,12 +33,58 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        // Default Village Settings (Desa Rejosari, Kec. Belitang Jaya, Kab. OKU Timur, Sumatera Selatan)
+        foreach (Setting::defaults() as $key => $value) {
+            Setting::firstOrCreate(
+                ['key' => $key],
+                ['value' => $value, 'group' => 'general']
+            );
+        }
+
+        // Hero Slides (Beranda)
+        $heroSlides = [
+            [
+                'tag' => 'SELAMAT DATANG',
+                'title' => 'Kantor Desa Rejosari',
+                'subtitle' => 'Pemerintah Desa Rejosari terus berupaya meningkatkan pelayanan publik dan infrastruktur demi mendukung kesejahteraan warga Kecamatan Belitang Jaya.',
+                'image' => '/images/kantor-desa-rejosari-baru.jpg',
+                'link_url' => '/berita',
+                'link_label' => 'Baca Berita Desa',
+                'sort_order' => 1,
+                'is_active' => true,
+            ],
+            [
+                'tag' => 'IKON DESA',
+                'title' => 'Tugu Rejosari Mertapah',
+                'subtitle' => 'Penanda identitas dan kebanggaan warga Desa Rejosari, Kecamatan Belitang Jaya, Kabupaten OKU Timur.',
+                'image' => '/images/tugu-rejosari-mertapah.jpg',
+                'link_url' => '/tentang/profil-sejarah',
+                'link_label' => 'Lihat Profil Desa',
+                'sort_order' => 2,
+                'is_active' => true,
+            ],
+            [
+                'tag' => 'KEAGAMAAN',
+                'title' => 'Masjid Darussalam Desa Rejosari',
+                'subtitle' => 'Pusat kegiatan keagamaan dan kerukunan umat di Desa Rejosari, Kecamatan Belitang Jaya, Kabupaten OKU Timur.',
+                'image' => '/images/masjid-darussalam.jpg',
+                'link_url' => '/tentang/galeri',
+                'link_label' => 'Jelajahi Galeri',
+                'sort_order' => 3,
+                'is_active' => true,
+            ],
+        ];
+        foreach ($heroSlides as $slide) {
+            HeroSlide::updateOrCreate(['title' => $slide['title']], $slide);
+        }
+
         // Banners (Info Terkini)
         $banners = [
             [
                 'slug' => 'banner-1',
                 'title' => 'Musdesus Sepakati Pembentukan Koperasi Desa Merah Putih',
                 'description' => 'Musyawarah Desa Khusus (Musdesus) Desa Rejosari menyepakati sosialisasi dan pembentukan Koperasi Desa Merah Putih bersama unsur TNI, Polri, dan tokoh masyarakat.',
+                'content' => "Musyawarah Desa Khusus (Musdesus) yang digelar di Balai Desa Rejosari resmi menyepakati pembentukan Koperasi Desa Merah Putih sebagai wadah penguatan ekonomi kerakyatan.\n\nForum ini dihadiri perangkat desa, BPD, Babinsa, Bhabinkamtibmas, serta perwakilan masyarakat dari Dusun 1 hingga Dusun 6. Melalui koperasi ini, warga diharapkan memperoleh kemudahan akses permodalan usaha, pemasaran hasil pertanian, serta penguatan ketahanan pangan desa.",
                 'image' => '/images/musdesus-koperasi-merah-putih.jpg',
                 'release_date' => '25 Juni 2026',
                 'is_featured' => true,
@@ -44,6 +94,7 @@ class DatabaseSeeder extends Seeder
                 'slug' => 'banner-2',
                 'title' => 'Sarana Air Bersih Sumur Bor dan Tower Air Resmi Diresmikan',
                 'description' => 'Pemerintah Desa Rejosari meresmikan pembangunan sumur bor dan tower penampung air bersih untuk meningkatkan akses air layak bagi warga.',
+                'content' => "Pembangunan sarana air bersih berupa sumur bor dan tower penampung resmi beroperasi untuk melayani kebutuhan harian warga Desa Rejosari.\n\nProgram Pembangunan Infrastruktur Perumahan Desa (PIPD) ini diharapkan menjamin ketersediaan air bersih yang aman, terutama saat musim kemarau.",
                 'image' => '/images/peresmian-sumur-bor.jpg',
                 'release_date' => '08 Juni 2026',
                 'is_featured' => false,
@@ -53,6 +104,7 @@ class DatabaseSeeder extends Seeder
                 'slug' => 'banner-3',
                 'title' => 'Pembangunan Jalan Usaha Tani Kawasan Perkebunan Karet',
                 'description' => 'Proyek jalan usaha tani sepanjang jalur perkebunan karet dikerjakan menggunakan Dana Desa (APBN) untuk mempermudah akses angkut hasil panen warga.',
+                'content' => "Pemerintah Desa Rejosari merealisasikan pembangunan Jalan Usaha Tani sepanjang jalur perkebunan karet warga dengan dukungan Dana Desa.\n\nAkses jalan yang lebih memadai akan mempercepat distribusi hasil panen perkebunan dan persawahan serta menekan biaya angkut bagi para petani.",
                 'image' => '/images/proyek-jalan-usaha-tani.jpg',
                 'release_date' => '20 Juni 2026',
                 'is_featured' => false,
@@ -60,8 +112,9 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'slug' => 'banner-4',
-                'title' => 'Verifikasi Sertifikasi Ketahanan Pangan Desa Tahun 2025',
+                'title' => 'Verifikasi Sertifikasi Ketahanan Pangan Desa',
                 'description' => 'Tim Pemerintah Desa bersama Babinsa dan Bhabinkamtibmas melakukan verifikasi lapangan program Sertifikasi Ketahanan Pangan Desa Rejosari.',
+                'content' => "Tim gabungan Pemerintah Desa Rejosari bersama Babinsa dan Bhabinkamtibmas melakukan verifikasi lapangan terhadap sarana peternakan dan ketahanan pangan rumah tangga warga.\n\nLangkah ini memastikan setiap bantuan dan program ketahanan pangan desa tepat sasaran serta berkelanjutan.",
                 'image' => '/images/sertifikasi-ketahanan-pangan.jpg',
                 'release_date' => '18 Juni 2026',
                 'is_featured' => false,
@@ -70,7 +123,8 @@ class DatabaseSeeder extends Seeder
             [
                 'slug' => 'banner-5',
                 'title' => 'Semarak Lomba Ternak Kambing Warga Rejosari',
-                'description' => 'Puluhan peternak dari berbagai dusun unjuk kambing dan domba terbaik dalam lomba ternak yang digelar di halaman Kantor Desa Rejosari.',
+                'description' => 'Puluhan peternak dari Dusun 1 sampai Dusun 6 unjuk kambing dan domba terbaik dalam lomba ternak di halaman Kantor Desa Rejosari.',
+                'content' => "Lomba Ternak Kambing dan Domba Desa Rejosari berlangsung meriah dengan partisipasi peternak dari seluruh dusun.\n\nSelain mempererat silaturahmi antar peternak, kegiatan ini menjadi sarana edukasi pemeliharaan ternak sehat dan produktif.",
                 'image' => '/images/lomba-ternak-kambing.jpg',
                 'release_date' => '15 Juni 2026',
                 'is_featured' => false,
@@ -78,8 +132,9 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'slug' => 'banner-6',
-                'title' => 'Peringatan HUT Kemerdekaan RI Ke-77 Pemdes Rejosari',
-                'description' => 'Seluruh perangkat dan aparat Desa Rejosari berfoto bersama di gapura peringatan Hari Ulang Tahun Kemerdekaan Republik Indonesia ke-77.',
+                'title' => 'Peringatan HUT Kemerdekaan RI Pemdes Rejosari',
+                'description' => 'Seluruh perangkat dan aparat Desa Rejosari memperingati Hari Ulang Tahun Kemerdekaan Republik Indonesia dengan semangat gotong royong.',
+                'content' => "Pemerintah Desa Rejosari bersama BPD, Karang Taruna, dan warga masyarakat menggelar rangkaian upacara serta lomba rakyat dalam rangka memperingati Hari Kemerdekaan Republik Indonesia.",
                 'image' => '/images/hut-ri-77-pemdes.jpg',
                 'release_date' => '10 Juni 2026',
                 'is_featured' => false,
@@ -87,8 +142,9 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'slug' => 'banner-7',
-                'title' => 'Peninjauan Pembangunan TPT Dusun 01',
-                'description' => 'Forkopimcam bersama Pemerintah Desa meninjau langsung progres pembangunan Tembok Penahan Tanah (TPT) di wilayah Dusun 01 menggunakan Dana Desa.',
+                'title' => 'Peninjauan Pembangunan TPT Dusun 1',
+                'description' => 'Forkopimcam bersama Pemerintah Desa meninjau langsung progres pembangunan Tembok Penahan Tanah (TPT) di wilayah Dusun 1 menggunakan Dana Desa.',
+                'content' => "Pembangunan Tembok Penahan Tanah (TPT) di Dusun 1 ditinjau langsung oleh Forkopimcam Belitang Jaya dan Pemerintah Desa Rejosari guna memastikan kesesuaian dengan Rencana Anggaran Biaya (RAB).",
                 'image' => '/images/rab-tpt-dusun1.jpg',
                 'release_date' => '28 Mei 2026',
                 'is_featured' => false,
@@ -97,7 +153,8 @@ class DatabaseSeeder extends Seeder
             [
                 'slug' => 'banner-8',
                 'title' => 'Gotong Royong Pembangunan Jalan Rabat Beton',
-                'description' => 'Warga bersama Pemerintah Desa Rejosari bergotong royong menyelesaikan pembangunan jalan rabat beton yang didanai penuh oleh Dana Desa.',
+                'description' => 'Warga bersama Pemerintah Desa Rejosari bergotong royong menyelesaikan pembangunan jalan rabat beton yang didanai oleh Dana Desa.',
+                'content' => "Semangat gotong royong masyarakat Desa Rejosari terwujud dalam pengerjaan jalan rabat beton penghubung antar dusun demi kelancaran aktivitas ekonomi dan pendidikan warga.",
                 'image' => '/images/proyek-jalan-rabat-beton-2021.jpg',
                 'release_date' => '22 Mei 2026',
                 'is_featured' => false,
@@ -123,9 +180,9 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'slug' => 'news-2',
-                'title' => 'Tim Pemdes dan TNI-Polri Verifikasi Sertifikasi Ketahanan Pangan 2025',
-                'description' => 'Pemerintah Desa Rejosari bersama Babinsa dan Bhabinkamtibmas melakukan verifikasi lapangan terhadap kandang ternak warga dalam rangka program Sertifikasi Ketahanan Pangan Tahun Anggaran 2025.',
-                'content' => "Dalam rangka mendukung program Sertifikasi Ketahanan Pangan Tahun Anggaran 2025, tim gabungan dari Pemerintah Desa Rejosari, Babinsa, dan Bhabinkamtibmas melakukan verifikasi langsung ke sejumlah kandang ternak milik warga.\n\nVerifikasi ini bertujuan memastikan kelayakan sarana peternakan warga sebagai bagian dari upaya penguatan ketahanan pangan tingkat desa, khususnya pada sektor peternakan mandiri rumah tangga.\n\nKepala Desa Rejosari, Bapak Sriono, menyampaikan bahwa program sertifikasi ini penting untuk mendorong warga agar lebih tertib dalam pengelolaan kandang ternak sekaligus mendukung kemandirian pangan protein hewani di tingkat desa.\n\nKegiatan ini turut melibatkan perangkat desa dan tokoh masyarakat setempat, sebagai bentuk sinergi lintas sektor dalam mewujudkan Desa Rejosari yang tangguh pangan.",
+                'title' => 'Tim Pemdes dan TNI-Polri Verifikasi Sertifikasi Ketahanan Pangan',
+                'description' => 'Pemerintah Desa Rejosari bersama Babinsa dan Bhabinkamtibmas melakukan verifikasi lapangan terhadap kandang ternak warga dalam rangka program Sertifikasi Ketahanan Pangan.',
+                'content' => "Dalam rangka mendukung program Sertifikasi Ketahanan Pangan, tim gabungan dari Pemerintah Desa Rejosari, Babinsa, dan Bhabinkamtibmas melakukan verifikasi langsung ke sejumlah kandang ternak milik warga.\n\nVerifikasi ini bertujuan memastikan kelayakan sarana peternakan warga sebagai bagian dari upaya penguatan ketahanan pangan tingkat desa, khususnya pada sektor peternakan mandiri rumah tangga.\n\nKepala Desa Rejosari, Bapak Sriono, menyampaikan bahwa program sertifikasi ini penting untuk mendorong warga agar lebih tertib dalam pengelolaan kandang ternak sekaligus mendukung kemandirian pangan protein hewani di tingkat desa.\n\nKegiatan ini turut melibatkan perangkat desa dan tokoh masyarakat setempat, sebagai bentuk sinergi lintas sektor dalam mewujudkan Desa Rejosari yang tangguh pangan.",
                 'image' => '/images/sertifikasi-ketahanan-pangan.jpg',
                 'published_date' => '18 Juni 2026',
                 'category' => 'Pertanian',
@@ -135,8 +192,8 @@ class DatabaseSeeder extends Seeder
             [
                 'slug' => 'news-3',
                 'title' => 'Semarak Lomba Ternak Kambing Warga Rejosari',
-                'description' => 'Puluhan peternak dari berbagai dusun ikut ambil bagian dalam lomba ternak kambing dan domba yang digelar di halaman Kantor Desa Rejosari, mempertandingkan kualitas dan kesehatan hewan ternak.',
-                'content' => "Halaman Kantor Desa Rejosari dipenuhi warga yang antusias mengikuti Lomba Ternak Kambing dan Domba. Kegiatan ini diikuti oleh puluhan peternak dari berbagai dusun yang membawa hewan ternak terbaik mereka untuk dinilai oleh tim juri dari perangkat desa.\n\nPenilaian lomba mencakup aspek kesehatan, bobot badan, serta perawatan hewan ternak sehari-hari. Setiap peserta diberi nomor urut sebagai identitas penilaian, dengan tiga besar terbaik memperoleh apresiasi dari Pemerintah Desa Rejosari.\n\nKegiatan ini digagas untuk memacu semangat warga dalam beternak secara mandiri sekaligus menjadi ajang silaturahmi antar peternak di seluruh dusun. Pemerintah Desa berharap kegiatan serupa dapat menjadi agenda rutin tahunan guna mendorong sektor peternakan sebagai salah satu penopang ekonomi keluarga.",
+                'description' => 'Puluhan peternak dari Dusun 1 hingga Dusun 6 ikut ambil bagian dalam lomba ternak kambing dan domba yang digelar di halaman Kantor Desa Rejosari.',
+                'content' => "Halaman Kantor Desa Rejosari dipenuhi warga yang antusias mengikuti Lomba Ternak Kambing dan Domba. Kegiatan ini diikuti oleh puluhan peternak dari enam dusun yang membawa hewan ternak terbaik mereka untuk dinilai oleh tim juri dari perangkat desa.\n\nPenilaian lomba mencakup aspek kesehatan, bobot badan, serta perawatan hewan ternak sehari-hari. Setiap peserta diberi nomor urut sebagai identitas penilaian, dengan tiga besar terbaik memperoleh apresiasi dari Pemerintah Desa Rejosari.\n\nKegiatan ini digagas untuk memacu semangat warga dalam beternak secara mandiri sekaligus menjadi ajang silaturahmi antar peternak di seluruh dusun. Pemerintah Desa berharap kegiatan serupa dapat menjadi agenda rutin tahunan guna mendorong sektor peternakan sebagai salah satu penopang ekonomi keluarga.",
                 'image' => '/images/lomba-ternak-kambing.jpg',
                 'published_date' => '15 Juni 2026',
                 'category' => 'Pertanian',
@@ -145,9 +202,9 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'slug' => 'news-4',
-                'title' => 'Verifikasi Lapangan Pembangunan Jalan Aspal Desa Tahun 2025',
-                'description' => 'Petugas Pemerintah Desa Rejosari melakukan pengukuran dan verifikasi hasil pengerjaan pembangunan jalan aspal desa sesuai Rencana Anggaran Biaya (RAB) Tahun Anggaran 2025.',
-                'content' => "Petugas dari Pemerintah Desa Rejosari melaksanakan verifikasi dan pengukuran lapangan atas hasil pembangunan jalan aspal desa yang telah selesai dikerjakan pada Tahun Anggaran 2025. Kegiatan ini dilakukan untuk memastikan volume dan kualitas pekerjaan sesuai dengan Rencana Anggaran Biaya (RAB) yang telah ditetapkan.\n\nPengukuran dilakukan secara detail pada setiap segmen jalan menggunakan alat ukur manual, didampingi langsung oleh perangkat desa yang membawa dokumen RAB sebagai acuan pembanding di lapangan.\n\nPembangunan jalan aspal ini merupakan salah satu prioritas pembangunan infrastruktur Desa Rejosari untuk meningkatkan konektivitas antar wilayah serta mendukung kelancaran mobilitas dan perekonomian warga.",
+                'title' => 'Verifikasi Lapangan Pembangunan Jalan Aspal Desa',
+                'description' => 'Petugas Pemerintah Desa Rejosari melakukan pengukuran dan verifikasi hasil pengerjaan pembangunan jalan aspal desa sesuai Rencana Anggaran Biaya (RAB).',
+                'content' => "Petugas dari Pemerintah Desa Rejosari melaksanakan verifikasi dan pengukuran lapangan atas hasil pembangunan jalan aspal desa yang telah selesai dikerjakan. Kegiatan ini dilakukan untuk memastikan volume dan kualitas pekerjaan sesuai dengan Rencana Anggaran Biaya (RAB) yang telah ditetapkan.\n\nPengukuran dilakukan secara detail pada setiap segmen jalan menggunakan alat ukur manual, didampingi langsung oleh perangkat desa yang membawa dokumen RAB sebagai acuan pembanding di lapangan.\n\nPembangunan jalan aspal ini merupakan salah satu prioritas pembangunan infrastruktur Desa Rejosari untuk meningkatkan konektivitas antar wilayah serta mendukung kelancaran mobilitas dan perekonomian warga.",
                 'image' => '/images/pengukuran-jalan-desa.jpg',
                 'published_date' => '12 Juni 2026',
                 'category' => 'Pembangunan',
@@ -157,7 +214,7 @@ class DatabaseSeeder extends Seeder
             [
                 'slug' => 'news-5',
                 'title' => 'Sarana Air Bersih Sumur Bor dan Tower Air Resmi Diresmikan',
-                'description' => 'Pemerintah Desa Rejosari meresmikan pembangunan sumur bor dan tower penampung air bersih guna meningkatkan akses air layak bagi warga di wilayah Kecamatan Belitang Jaya.',
+                'description' => 'Pemerintah Desa Rejosari meresmikan pembangunan sumur bor dan tower penampung air bersih guna meningkatkan akses air layak bagi warga di Kecamatan Belitang Jaya.',
                 'content' => "Sarana air bersih berupa sumur bor lengkap dengan tower penampung air resmi diresmikan oleh Pemerintah Desa Rejosari bersama unsur Forkopimcam Kecamatan Belitang Jaya. Peresmian ditandai dengan uji coba aliran air langsung dari kran yang telah terpasang.\n\nPembangunan sarana air bersih ini merupakan bagian dari program Pembangunan Infrastruktur Perumahan Desa (PIPD) yang bertujuan untuk memenuhi kebutuhan air bersih warga, khususnya pada musim kemarau.\n\nKepala Desa Rejosari, Bapak Sriono, menyampaikan apresiasi kepada seluruh pihak yang terlibat dalam proses pembangunan, mulai dari perencanaan hingga pelaksanaan di lapangan. \"Semoga sarana ini bisa terus dijaga dan dimanfaatkan sebaik-baiknya oleh warga,\" ujarnya.",
                 'image' => '/images/peresmian-sumur-bor.jpg',
                 'published_date' => '08 Juni 2026',
@@ -169,7 +226,7 @@ class DatabaseSeeder extends Seeder
                 'slug' => 'news-6',
                 'title' => 'Musyawarah Desa Khusus Bentuk Koperasi Desa Merah Putih',
                 'description' => 'Desa Rejosari menggelar Musyawarah Desa Khusus (Musdesus) sosialisasi dan pembentukan Koperasi Desa Merah Putih, dihadiri unsur TNI, Polri, dan tokoh masyarakat.',
-                'content' => "Balai Desa Rejosari menjadi tempat berlangsungnya Musyawarah Desa Khusus (Musdesus) dengan agenda sosialisasi dan pembentukan Koperasi Desa Merah Putih. Kegiatan ini dihadiri oleh perangkat desa, Babinsa, Bhabinkamtibmas, tokoh masyarakat, hingga perwakilan warga dari berbagai dusun.\n\nDalam forum tersebut dipaparkan materi mengenai peran koperasi sebagai penggerak perekonomian bangsa serta manfaat yang akan diperoleh warga melalui keanggotaan Koperasi Desa Merah Putih, mulai dari akses permodalan hingga pemasaran hasil pertanian.\n\nKepala Desa Rejosari, Bapak Sriono, menyampaikan bahwa pembentukan koperasi ini diharapkan mampu memperkuat kemandirian ekonomi warga desa. \"Koperasi ini nantinya menjadi wadah bersama untuk kesejahteraan seluruh warga Rejosari,\" ungkapnya di hadapan peserta musyawarah.\n\nMusyawarah ini menjadi langkah awal sebelum proses legalisasi dan penyusunan struktur pengurus Koperasi Desa Merah Putih Rejosari.",
+                'content' => "Balai Desa Rejosari menjadi tempat berlangsungnya Musyawarah Desa Khusus (Musdesus) dengan agenda sosialisasi dan pembentukan Koperasi Desa Merah Putih. Kegiatan ini dihadiri oleh perangkat desa, Babinsa, Bhabinkamtibmas, tokoh masyarakat, hingga perwakilan warga dari seluruh dusun.\n\nDalam forum tersebut dipaparkan materi mengenai peran koperasi sebagai penggerak perekonomian bangsa serta manfaat yang akan diperoleh warga melalui keanggotaan Koperasi Desa Merah Putih, mulai dari akses permodalan hingga pemasaran hasil pertanian.\n\nKepala Desa Rejosari, Bapak Sriono, menyampaikan bahwa pembentukan koperasi ini diharapkan mampu memperkuat kemandirian ekonomi warga desa. \"Koperasi ini nantinya menjadi wadah bersama untuk kesejahteraan seluruh warga Rejosari,\" ungkapnya di hadapan peserta musyawarah.\n\nMusyawarah ini menjadi langkah awal sebelum proses legalisasi dan penyusunan struktur pengurus Koperasi Desa Merah Putih Rejosari.",
                 'image' => '/images/musdesus-koperasi-merah-putih.jpg',
                 'published_date' => '25 Juni 2026',
                 'category' => 'Pemerintahan',
@@ -189,9 +246,9 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'slug' => 'news-8',
-                'title' => 'Peninjauan Pembangunan TPT Dusun 01 oleh Forkopimcam',
-                'description' => 'Forkopimcam bersama Pemerintah Desa Rejosari meninjau langsung progres pembangunan Tembok Penahan Tanah (TPT) di wilayah Dusun 01 yang dibiayai penuh melalui Dana Desa (APBN) Tahun Anggaran 2025.',
-                'content' => "Forum Koordinasi Pimpinan Kecamatan (Forkopimcam) bersama Pemerintah Desa Rejosari melakukan peninjauan langsung ke lokasi pembangunan Tembok Penahan Tanah (TPT) di wilayah Dusun 01. Proyek dengan volume 7,5 x 0,4 x 3 meter ini menggunakan anggaran Dana Desa (APBN) sebesar Rp 19.716.900 pada Tahun Anggaran 2025.\n\nPeninjauan turut dihadiri oleh unsur TNI, Polri, dan perangkat desa untuk memastikan pekerjaan berjalan sesuai dengan Rencana Anggaran Biaya (RAB) yang telah ditetapkan sebelumnya.\n\nPembangunan TPT ini bertujuan mencegah longsor dan menjaga stabilitas tanah di sekitar jalan desa, sehingga jalur akses warga tetap aman dan tidak mudah rusak akibat pergerakan tanah, khususnya saat musim hujan.",
+                'title' => 'Peninjauan Pembangunan TPT Dusun 1 oleh Forkopimcam',
+                'description' => 'Forkopimcam bersama Pemerintah Desa Rejosari meninjau langsung progres pembangunan Tembok Penahan Tanah (TPT) di wilayah Dusun 1 yang dibiayai melalui Dana Desa.',
+                'content' => "Forum Koordinasi Pimpinan Kecamatan (Forkopimcam) bersama Pemerintah Desa Rejosari melakukan peninjauan langsung ke lokasi pembangunan Tembok Penahan Tanah (TPT) di wilayah Dusun 1. Proyek dengan volume 7,5 x 0,4 x 3 meter ini menggunakan anggaran Dana Desa (APBN) sebesar Rp 19.716.900.\n\nPeninjauan turut dihadiri oleh unsur TNI, Polri, dan perangkat desa untuk memastikan pekerjaan berjalan sesuai dengan Rencana Anggaran Biaya (RAB) yang telah ditetapkan sebelumnya.\n\nPembangunan TPT ini bertujuan mencegah longsor dan menjaga stabilitas tanah di sekitar jalan desa, sehingga jalur akses warga tetap aman dan tidak mudah rusak akibat pergerakan tanah, khususnya saat musim hujan.",
                 'image' => '/images/rab-tpt-dusun1.jpg',
                 'published_date' => '28 Mei 2026',
                 'category' => 'Pembangunan',
@@ -203,116 +260,136 @@ class DatabaseSeeder extends Seeder
             Berita::updateOrCreate(['slug' => $item['slug']], $item);
         }
 
-        // Pejabat Desa
+        // Pejabat Desa (local SVG avatars, dynamic period & quote)
         $pejabats = [
             [
                 'slug' => 'pejabat-1',
                 'name' => 'Bapak Sriono',
                 'position' => 'Kepala Desa Rejosari',
+                'period' => '2021 – 2029',
                 'type' => 'Pimpinan',
-                'image' => 'https://randomuser.me/api/portraits/men/72.jpg',
+                'image' => '/images/avatars/pejabat-1.svg',
                 'contact' => '+62 811-2345-001',
                 'email' => 'sriono@rejosari.desa.id',
                 'profile' => 'Memimpin penyelenggaraan pemerintahan Desa Rejosari, menetapkan kebijakan strategis pembangunan, serta menjadi penanggung jawab utama pengelolaan Anggaran Pendapatan dan Belanja Desa (APBDes).',
+                'quote' => 'Bersatu untuk satu tujuan: membangun Desa Rejosari yang transparan, mandiri, dan sejahtera bagi seluruh warga.',
                 'sort_order' => 1,
             ],
             [
                 'slug' => 'pejabat-2',
                 'name' => 'Bapak Sudarno',
                 'position' => 'Sekretaris Desa',
+                'period' => '2021 – 2029',
                 'type' => 'Pimpinan',
-                'image' => 'https://randomuser.me/api/portraits/men/65.jpg',
+                'image' => '/images/avatars/pejabat-2.svg',
                 'contact' => '+62 811-2345-002',
                 'email' => 'sudarno@rejosari.desa.id',
                 'profile' => 'Bertanggung jawab atas manajemen administrasi dan tata usaha pemerintahan desa, koordinasi antar perangkat desa, serta penyusunan rancangan peraturan dan regulasi desa.',
+                'quote' => 'Administrasi yang tertib adalah fondasi pelayanan publik yang cepat, tepat, dan akuntabel.',
                 'sort_order' => 2,
             ],
             [
                 'slug' => 'pejabat-3',
                 'name' => 'Bapak Agus Trihartanto',
                 'position' => 'Bendahara Desa',
+                'period' => '2021 – 2029',
                 'type' => 'Kasi / Kaur',
-                'image' => 'https://randomuser.me/api/portraits/men/54.jpg',
+                'image' => '/images/avatars/pejabat-3.svg',
                 'contact' => '+62 811-2345-003',
                 'email' => 'agus@rejosari.desa.id',
                 'profile' => 'Mengelola pembukuan dan administrasi keuangan desa berbasis Siskeudes secara akuntabel, memastikan penyaluran dana desa tepat guna dan tepat sasaran.',
+                'quote' => 'Setiap rupiah anggaran desa adalah amanah rakyat yang wajib dikelola secara terbuka dan bertanggung jawab.',
                 'sort_order' => 3,
             ],
             [
                 'slug' => 'pejabat-4',
                 'name' => 'Bapak Santoso',
                 'position' => 'Kepala Urusan Pembangunan (Kaur Pembangunan)',
+                'period' => '2021 – 2029',
                 'type' => 'Kasi / Kaur',
-                'image' => 'https://randomuser.me/api/portraits/men/61.jpg',
+                'image' => '/images/avatars/pejabat-4.svg',
                 'contact' => '+62 811-2345-004',
                 'email' => 'santoso@rejosari.desa.id',
                 'profile' => 'Merencanakan, mengawasi, dan mengevaluasi seluruh kegiatan pembangunan infrastruktur fisik desa agar berjalan tepat mutu, tepat waktu, dan tepat anggaran.',
+                'quote' => 'Infrastruktur desa yang kokoh membuka akses ekonomi dan memperlancar aktivitas warga setiap hari.',
                 'sort_order' => 4,
             ],
             [
                 'slug' => 'pejabat-5',
                 'name' => 'Bapak Lukman',
                 'position' => 'Kepala Dusun 1',
+                'period' => '2021 – 2029',
                 'type' => 'Kepala Dusun',
-                'image' => 'https://randomuser.me/api/portraits/men/45.jpg',
+                'image' => '/images/avatars/pejabat-5.svg',
                 'contact' => '+62 811-2345-005',
                 'email' => 'lukman@rejosari.desa.id',
                 'profile' => 'Mengoordinasikan ketertiban, keamanan siskamling, dan pemutakhiran data kependudukan untuk wilayah Dusun 1.',
+                'quote' => 'Kerukunan warga Dusun 1 adalah kekuatan utama dalam menjaga lingkungan yang aman dan nyaman.',
                 'sort_order' => 5,
             ],
             [
                 'slug' => 'pejabat-6',
                 'name' => 'Bapak Sukijan',
                 'position' => 'Kepala Dusun 2',
+                'period' => '2021 – 2029',
                 'type' => 'Kepala Dusun',
-                'image' => 'https://randomuser.me/api/portraits/men/33.jpg',
+                'image' => '/images/avatars/pejabat-6.svg',
                 'contact' => '+62 811-2345-006',
                 'email' => 'sukijan@rejosari.desa.id',
                 'profile' => 'Mengoordinasikan kegiatan kemasyarakatan, gotong-royong, dan penyaluran program bantuan desa di wilayah Dusun 2.',
+                'quote' => 'Dengan semangat gotong royong, setiap pekerjaan di Dusun 2 dapat kita selesaikan bersama.',
                 'sort_order' => 6,
             ],
             [
                 'slug' => 'pejabat-7',
                 'name' => 'Bapak Suyono',
                 'position' => 'Kepala Dusun 3',
+                'period' => '2021 – 2029',
                 'type' => 'Kepala Dusun',
-                'image' => 'https://randomuser.me/api/portraits/men/29.jpg',
+                'image' => '/images/avatars/pejabat-7.svg',
                 'contact' => '+62 811-2345-007',
                 'email' => 'suyono@rejosari.desa.id',
                 'profile' => 'Memimpin wilayah Dusun 3 dengan fokus pada keamanan lingkungan, mediasi warga, dan pendataan kebutuhan sosial masyarakat.',
+                'quote' => 'Mendengar aspirasi warga secara langsung adalah cara terbaik menghadirkan solusi di tingkat dusun.',
                 'sort_order' => 7,
             ],
             [
                 'slug' => 'pejabat-8',
                 'name' => 'Bapak Warjimanto',
                 'position' => 'Kepala Dusun 4',
+                'period' => '2021 – 2029',
                 'type' => 'Kepala Dusun',
-                'image' => 'https://randomuser.me/api/portraits/men/41.jpg',
+                'image' => '/images/avatars/pejabat-8.svg',
                 'contact' => '+62 811-2345-008',
                 'email' => 'warjimanto@rejosari.desa.id',
                 'profile' => 'Mengelola wilayah Dusun 4, koordinasi kegiatan RT/RW, serta penggerak kegiatan musyawarah dan gotong-royong dusun.',
+                'quote' => 'Musyawarah dan mufakat menjadi pegangan kami dalam membangun Dusun 4 secara merata.',
                 'sort_order' => 8,
             ],
             [
                 'slug' => 'pejabat-9',
                 'name' => 'Bapak Sumardi',
                 'position' => 'Kepala Dusun 5',
+                'period' => '2021 – 2029',
                 'type' => 'Kepala Dusun',
-                'image' => 'https://randomuser.me/api/portraits/men/50.jpg',
+                'image' => '/images/avatars/pejabat-9.svg',
                 'contact' => '+62 811-2345-009',
                 'email' => 'sumardi@rejosari.desa.id',
                 'profile' => 'Memimpin Dusun 5 dengan fokus pada pemutakhiran data warga, penyaluran bantuan sosial, dan koordinasi kegiatan lingkungan.',
+                'quote' => 'Pelayanan dusun yang sigap dan ramah menghadirkan rasa tenang bagi seluruh keluarga di Dusun 5.',
                 'sort_order' => 9,
             ],
             [
                 'slug' => 'pejabat-10',
                 'name' => 'Bapak M. Soim',
                 'position' => 'Kepala Dusun 6',
+                'period' => '2021 – 2029',
                 'type' => 'Kepala Dusun',
-                'image' => 'https://randomuser.me/api/portraits/men/37.jpg',
+                'image' => '/images/avatars/pejabat-10.svg',
                 'contact' => '+62 811-2345-010',
                 'email' => 'soim@rejosari.desa.id',
                 'profile' => 'Mengoordinasikan ketertiban, kerukunan warga, dan pendampingan program pemberdayaan masyarakat di wilayah Dusun 6.',
+                'quote' => 'Kebersamaan warga Dusun 6 adalah modal terbesar untuk mewujudkan desa yang maju dan harmonis.',
                 'sort_order' => 10,
             ],
         ];
@@ -320,14 +397,14 @@ class DatabaseSeeder extends Seeder
             Pejabat::updateOrCreate(['slug' => $item['slug']], $item);
         }
 
-        // Kegiatan Desa
+        // Kegiatan Desa (100% Desa Rejosari, Kec. Belitang Jaya)
         $kegiatans = [
             [
                 'title' => 'Musyawarah Rencana Pembangunan Desa (Musrenbangdes)',
                 'date' => '15 Juni 2026',
                 'time' => '09:00 - 13:00 WIB',
                 'location' => 'Aula Kantor Desa Rejosari',
-                'description' => 'Penyusunan Rencana Kerja Pemerintah Desa (RKPDes) anggaran tahun berikutnya dengan menerima usulan langsung dari RT/RW, tokoh masyarakat, dan perwakilan pemuda.',
+                'description' => 'Penyusunan Rencana Kerja Pemerintah Desa (RKPDes) anggaran tahun berikutnya dengan menerima usulan langsung dari RT/RW, Kepala Dusun 1–6, tokoh masyarakat, dan perwakilan pemuda.',
                 'organizer' => 'Badan Permusyawaratan Desa (BPD)',
                 'status' => 'Akan Datang',
             ],
@@ -335,8 +412,8 @@ class DatabaseSeeder extends Seeder
                 'title' => 'Kerja Bakti Massal & Fogging Pencegahan DBD',
                 'date' => '10 Juni 2026',
                 'time' => '07:00 - 10:30 WIB',
-                'location' => 'Seluruh Wilayah RT/RW Desa Rejosari',
-                'description' => 'Membersihkan parit tersumbat, menimbun genangan air, dan melakukan pengasapan (fogging) massal guna mencegah penularan nyamuk Demam Berdarah memasuki musim pancaroba.',
+                'location' => 'Seluruh Wilayah Dusun 1–6 Desa Rejosari',
+                'description' => 'Membersihkan saluran irigasi dan parit tersumbat, menimbun genangan air, serta melakukan pengasapan (fogging) massal guna mencegah penularan nyamuk Demam Berdarah memasuki musim pancaroba.',
                 'organizer' => 'Kader Swadaya & Karang Taruna',
                 'status' => 'Akan Datang',
             ],
@@ -344,18 +421,18 @@ class DatabaseSeeder extends Seeder
                 'title' => 'Sosialisasi Program Pertanian Cerdas Iklim (Climate-Smart)',
                 'date' => '08 Juni 2026',
                 'time' => '09:00 - 12:00 WIB',
-                'location' => 'Balai Dusun Wanayasa',
-                'description' => 'Edukasi cara membaca cuaca ekstrim, penggunaan pupuk organik cair buatan mandiri, dan integrasi penanaman sela (tumpang sari) untuk menjaga kelembaban hara sawah.',
-                'organizer' => 'Dinas Pertanian & Gapoktan',
+                'location' => 'Balai Dusun 1 Desa Rejosari',
+                'description' => 'Edukasi pengelolaan irigasi persawahan Belitang, penggunaan pupuk organik cair buatan mandiri, dan integrasi penanaman sela untuk menjaga produktivitas lahan pertanian.',
+                'organizer' => 'BPP Belitang Jaya & Gapoktan Rejosari',
                 'status' => 'Sedang Berlangsung',
             ],
             [
                 'title' => 'Pekan Imunisasi Nasional (PIN) Balita & Ibu Hamil',
                 'date' => '30 Mei 2026',
                 'time' => '08:00 - 14:00 WIB',
-                'location' => 'Balai Kesehatan Posyandu Dusun Kertamulya',
-                'description' => 'Pemberian vaksin folio tetes, vaksin campak rubela, pembagian vitamin A dosis tinggi untuk balita, dan penyuluhan gizi seimbang serta konsumsi zat besi bagi wanita mengandung.',
-                'organizer' => 'Kader Posyandu Bougenville',
+                'location' => 'Posyandu Melati Dusun 2 Desa Rejosari',
+                'description' => 'Pemberian vaksin polio tetes, vaksin campak rubela, pembagian vitamin A dosis tinggi untuk balita, serta penyuluhan gizi seimbang dan pencegahan stunting bagi ibu hamil.',
+                'organizer' => 'Kader Posyandu & Bidan Desa Rejosari',
                 'status' => 'Selesai',
             ],
         ];
@@ -371,7 +448,7 @@ class DatabaseSeeder extends Seeder
                 'image' => '/images/masjid-darussalam.jpg',
                 'category' => 'Fasilitas',
                 'date' => '02 Juli 2026',
-                'description' => 'Masjid Darussalam yang berlokasi di Desa Rejosari, Kecamatan Belitang Jaya, Kabupaten OKU Timur menjadi pusat kegiatan keagamaan warga sekaligus salah satu ikon bangunan bersejarah di lingkungan desa.',
+                'description' => 'Masjid Darussalam yang berlokasi di Desa Rejosari, Kecamatan Belitang Jaya, Kabupaten OKU Timur menjadi pusat kegiatan keagamaan warga sekaligus salah satu ikon bangunan di lingkungan desa.',
             ],
             [
                 'slug' => 'gal-2',
@@ -391,11 +468,11 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'slug' => 'gal-4',
-                'title' => 'Peringatan HUT Kemerdekaan RI Ke-77',
+                'title' => 'Peringatan HUT Kemerdekaan RI',
                 'image' => '/images/hut-ri-77-pemdes.jpg',
                 'category' => 'Budaya',
                 'date' => '03 Juli 2026',
-                'description' => 'Seluruh perangkat dan petugas Pemerintah Desa Rejosari berfoto bersama di depan gapura peringatan Hari Ulang Tahun Kemerdekaan Republik Indonesia ke-77 yang didirikan di halaman kantor desa.',
+                'description' => 'Seluruh perangkat dan petugas Pemerintah Desa Rejosari berfoto bersama di depan gapura peringatan Hari Ulang Tahun Kemerdekaan Republik Indonesia di halaman kantor desa.',
             ],
             [
                 'slug' => 'gal-5',
@@ -419,7 +496,7 @@ class DatabaseSeeder extends Seeder
                 'image' => '/images/sertifikasi-ketahanan-pangan.jpg',
                 'category' => 'Kegiatan',
                 'date' => '18 Juni 2026',
-                'description' => 'Tim Pemerintah Desa bersama Babinsa dan Bhabinkamtibmas memasang label Sertifikasi Ketahanan Pangan Tahun Anggaran 2025 pada kandang ternak warga yang telah memenuhi kriteria kelayakan.',
+                'description' => 'Tim Pemerintah Desa bersama Babinsa dan Bhabinkamtibmas memasang label Sertifikasi Ketahanan Pangan pada kandang ternak warga yang telah memenuhi kriteria kelayakan.',
             ],
             [
                 'slug' => 'gal-8',
@@ -442,23 +519,23 @@ class DatabaseSeeder extends Seeder
             Galeri::updateOrCreate(['slug' => $item['slug']], $item);
         }
 
-        // Pelapak UMKM
+        // Pelapak UMKM (100% Desa Rejosari, local SVG avatars)
         $pelapak1 = Pelapak::updateOrCreate(
             ['slug' => 'pelapak-1'],
             [
-                'name' => 'Kelompok Tani Wanayasa Mandiri',
+                'name' => 'Kelompok Tani Rejosari Mandiri',
                 'phone' => '6281234567890',
-                'address' => 'Dusun Wanayasa RT 03/RW 04, Rejosari',
-                'avatar' => 'https://tribratanews.respurwakarta.jabar.polri.go.id/wp-content/uploads/2025/08/18-6.jpeg',
+                'address' => 'Dusun 1 RT 03/RW 01, Desa Rejosari, Belitang Jaya',
+                'avatar' => '/images/avatars/pelapak-1.svg',
             ]
         );
         $pelapak2 = Pelapak::updateOrCreate(
             ['slug' => 'pelapak-2'],
             [
-                'name' => 'Olahan Ibu Kreatif PKK',
+                'name' => 'Olahan Ibu Kreatif PKK Rejosari',
                 'phone' => '6287754321000',
-                'address' => 'Dusun Kertamulya RT 02/RW 01, Rejosari',
-                'avatar' => 'https://pekalongankota.go.id/upload/berita/berita_20211008105708.jpeg',
+                'address' => 'Dusun 2 RT 02/RW 02, Desa Rejosari, Belitang Jaya',
+                'avatar' => '/images/avatars/pelapak-2.svg',
             ]
         );
         $pelapak3 = Pelapak::updateOrCreate(
@@ -466,12 +543,12 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Karya Bambu Lestari (Bapak Yusuf)',
                 'phone' => '6281987654321',
-                'address' => 'Dusun Mekarsari RT 01/RW 03, Rejosari',
-                'avatar' => 'https://assets.pikiran-rakyat.com/crop/0x0:0x0/720x0/webp/photo/2025/11/11/2851784577.jpg',
+                'address' => 'Dusun 3 RT 01/RW 03, Desa Rejosari, Belitang Jaya',
+                'avatar' => '/images/avatars/pelapak-3.svg',
             ]
         );
 
-        // Produk Lapak Desa
+        // Produk Lapak Desa (100% local images, zero external hotlinks)
         $products = [
             [
                 'slug' => 'prod-1',
@@ -480,19 +557,19 @@ class DatabaseSeeder extends Seeder
                 'price' => 18500,
                 'unit' => 'kg',
                 'is_available' => true,
-                'description' => 'Beras organik poles premium hasil panen lokal Dusun Wanayasa. Diolah tanpa pengawet, pemutih, mau pun pewangi sintetis. Sangat pulen, harum khas pandan alami, rilis nutrisi lambat, aman dikonsumsi penderita diabetes.',
-                'image' => 'https://healthychoice.co.id/cdn/shop/files/Capture00792_1000x1000.jpg?v=1713754629',
+                'description' => 'Beras organik poles premium hasil panen sawah irigasi Dusun 1 Desa Rejosari. Diolah tanpa pengawet, pemutih, maupun pewangi sintetis. Sangat pulen, harum khas pandan alami, dan aman dikonsumsi keluarga.',
+                'image' => '/images/products/prod-beras.svg',
                 'category' => 'Pertanian & Sembako',
             ],
             [
                 'slug' => 'prod-2',
                 'pelapak_id' => $pelapak2->id,
-                'name' => 'Gula Semut Aren Asli Hutan Desa',
+                'name' => 'Gula Semut Aren Asli Rejosari',
                 'price' => 32000,
                 'unit' => '500g',
                 'is_available' => true,
-                'description' => 'Gula aren kristal (gula semut) hasil sadapan nira air nira kelapa/aren alami murni diteduh di punggung kebun Rejosari. Kering sempurna dengan tingkat kelembaban di bawah 2%, larut seketika untuk campuran kopi, teh, bumbu dapur, atau roti.',
-                'image' => 'https://arengaindonesia.com/wp-content/uploads/2024/07/arenga-225-gram-dan-1-kg.jpg',
+                'description' => 'Gula aren kristal (gula semut) hasil sadapan nira alami dari kebun warga Desa Rejosari. Kering sempurna, mudah larut untuk campuran kopi, teh, bumbu dapur, maupun bahan kue tradisional.',
+                'image' => '/images/products/prod-gula-aren.svg',
                 'category' => 'Olahan Makanan',
             ],
             [
@@ -502,8 +579,8 @@ class DatabaseSeeder extends Seeder
                 'price' => 12000,
                 'unit' => 'pax (150g)',
                 'is_available' => true,
-                'description' => 'Camilan keripik renyah berbahan pisang tanduk matang pohon pilihan dari kebun setempat. Diiris tipis, digoreng kelapa higienis, dibalut karamel aren tipis merata tanpa bahan pemanis buatan. Dijamin kriuk renyah gurih.',
-                'image' => 'https://media.indozone.id/crop/1200x630:0x0/smart/photo/indizone/2022/08/02/o8sAbYl/cara-membuat-keripik-pisang-yang-renyah-dan-tahan-lama-simple53.jpg',
+                'description' => 'Camilan keripik renyah berbahan pisang tanduk matang pohon pilihan dari kebun warga Rejosari. Diiris tipis, digoreng higienis, dan dibalut karamel aren tanpa pemanis buatan.',
+                'image' => '/images/products/prod-keripik-pisang.svg',
                 'category' => 'Olahan Makanan',
             ],
             [
@@ -513,8 +590,8 @@ class DatabaseSeeder extends Seeder
                 'price' => 145000,
                 'unit' => 'pcs',
                 'is_available' => true,
-                'description' => 'Kap lampu artistik buatan tangan dari anyaman bambu tali pilihan yang diolah anti jamur dan anti rayap. Mengusung konsep gaya interior Japanese-Scandinavian (Japandi) yang modern, hangat, memendarkan cahaya gemerlap berpola estetis.',
-                'image' => 'https://png.pngtree.com/background/20250105/original/pngtree-a-design-bamboo-weave-hanging-lamp-modern-thai-style-picture-image_15479071.jpg',
+                'description' => 'Kap lampu artistik buatan tangan dari anyaman bambu pilihan karya pengrajin Dusun 3 Desa Rejosari. Diolah anti jamur dan anti rayap dengan gaya interior modern yang hangat.',
+                'image' => '/images/products/prod-lampu-bambu.svg',
                 'category' => 'Kerajinan',
             ],
             [
@@ -524,8 +601,8 @@ class DatabaseSeeder extends Seeder
                 'price' => 3500,
                 'unit' => 'pasang',
                 'is_available' => true,
-                'description' => 'Wadah kotak anyaman bambu berpenutup untuk kemasan makanan hantaran, bumbu, telur, katering nasi, maupun pembungkus daging qurban. Dipilah kokoh halus tanpa duri bambu menyembul kasar.',
-                'image' => 'https://cdngnfi2.sgp1.cdn.digitaloceanspaces.com/gnfi/uploads/images/2021/10/0117452021-lintas-mojo.jpg',
+                'description' => 'Wadah kotak anyaman bambu berpenutup untuk kemasan makanan hantaran, katering nasi, maupun pembungkus daging qurban. Dipilah kokoh dan halus tanpa serpihan kasar.',
+                'image' => '/images/products/prod-besek.svg',
                 'category' => 'Kerajinan',
             ],
             [
@@ -535,8 +612,8 @@ class DatabaseSeeder extends Seeder
                 'price' => 45000,
                 'unit' => 'botol (250ml)',
                 'is_available' => false,
-                'description' => 'Virgin Coconut Oil kualitas prima hasil perasan kelapa sawit rakyat Rejosari yang diproses dingin tanpa pemanas tinggi maupun pengendapan zat kimiawi beracun. Jernih mengkilap, harum gurih kelapa, sangat bagus sebagai suplemen tubuh, pelembab rambut, atau kulit kering. Kandungan asam laurat tinggi membantu meningkatkan imunitas tubuh secara alami.',
-                'image' => 'https://d1vbn70lmn1nqe.cloudfront.net/prod/wp-content/uploads/2023/12/13065415/Ini-Cara-Sederhana-untuk-Membuat-Minyak-Kelapa-Murni-di-Rumah.jpg.webp',
+                'description' => 'Virgin Coconut Oil kualitas prima hasil perasan kelapa segar warga Rejosari yang diproses dingin tanpa pemanasan tinggi. Jernih, harum kelapa alami, dan kaya asam laurat.',
+                'image' => '/images/products/prod-vco.svg',
                 'category' => 'Olahan Makanan',
             ],
             [
@@ -546,8 +623,8 @@ class DatabaseSeeder extends Seeder
                 'price' => 28000,
                 'unit' => 'kg',
                 'is_available' => true,
-                'description' => 'Benih padi bersertifikat label biru hasil seleksi ketat Kelompok Tani Wanayasa Mandiri. Varietas lokal adaptif yang telah teruji tahan terhadap hama wereng dan blast, dengan potensi hasil panen 7-9 ton per hektar di lahan sawah tadah hujan sekalipun. Cocok untuk petani yang ingin beralih ke sistem pertanian organik tanpa risiko gagal panen.',
-                'image' => 'https://img.antarafoto.com/cache/1200x799/2023/05/02/panen-raya-padi-program-pemanfaatan-bahan-organik-1596l-dom.jpg',
+                'description' => 'Benih padi bersertifikat hasil seleksi Kelompok Tani Rejosari Mandiri. Varietas adaptif kawasan Belitang yang tahan hama wereng dengan potensi hasil panen 7–9 ton per hektar.',
+                'image' => '/images/products/prod-benih-padi.svg',
                 'category' => 'Pertanian & Sembako',
             ],
             [
@@ -557,8 +634,8 @@ class DatabaseSeeder extends Seeder
                 'price' => 385000,
                 'unit' => 'pcs',
                 'is_available' => true,
-                'description' => 'Rak buku 3 susun berdesain Japandi-Modern handmade dari bambu apus pilihan berdiameter besar. Melalui proses karbonisasi anti rayap dan pelapisan water-based lacquer ramah lingkungan. Kapasitas tampung hingga 40 buku tebal standar. Berat ringan namun kokoh menopang beban hingga 15 kg. Dimensi: 60x25x90 cm.',
-                'image' => 'https://png.pngtree.com/background/20250105/original/pngtree-a-design-bamboo-weave-hanging-lamp-modern-thai-style-picture-image_15479071.jpg',
+                'description' => 'Rak buku 3 susun handmade dari bambu pilihan berdiameter besar dengan finishing water-based lacquer ramah lingkungan. Ringan namun kokoh menopang beban hingga 15 kg.',
+                'image' => '/images/products/prod-rak-bambu.svg',
                 'category' => 'Kerajinan',
             ],
             [
@@ -568,8 +645,8 @@ class DatabaseSeeder extends Seeder
                 'price' => 5000,
                 'unit' => 'papan (250g)',
                 'is_available' => true,
-                'description' => 'Tempe segar produksi harian dari kedelai lokal non-GMO pilihan yang difermentasi dengan ragi tradisional. Diproses secara higienis di dapur bersertifikat P-IRT, tekstur padat kompak tidak mudah hancur saat dimasak. Kaya protein nabati, serat, dan probiotik alami yang baik untuk pencernaan keluarga. Tersedia pengiriman pagi hari untuk kesegaran optimal.',
-                'image' => 'https://pekalongankota.go.id/upload/berita/berita_20211008105708.jpeg',
+                'description' => 'Tempe segar produksi harian dari kedelai pilihan yang difermentasi secara higienis oleh pelaku UMKM Dusun 2 Rejosari. Tekstur padat, gurih, dan kaya protein nabati.',
+                'image' => '/images/products/prod-tempe.svg',
                 'category' => 'Pertanian & Sembako',
             ],
             [
@@ -579,19 +656,19 @@ class DatabaseSeeder extends Seeder
                 'price' => 12000,
                 'unit' => 'karung (5kg)',
                 'is_available' => true,
-                'description' => 'Kompos padat hasil fermentasi 45 hari dari campuran kotoran sapi, jerami padi, dan sisa tanaman sayuran. Dianalisis kandungan N-P-K sesuai standar Kementan, kaya humus dan mikroorganisme pengurai yang menyuburkan tanah secara berkelanjutan. Cocok untuk padi sawah, tanaman sayuran, buah-buahan, dan tanaman hias. Tanpa bau menyengat.',
-                'image' => 'https://cdn.antaranews.com/cache/1200x800/2015/07/20150709P_20150705_115700.jpg',
+                'description' => 'Kompos padat hasil fermentasi 45 hari dari campuran kotoran ternak, jerami padi, dan sisa organik. Kaya humus untuk menyuburkan lahan sawah, kebun karet, maupun tanaman pekarangan.',
+                'image' => '/images/products/prod-kompos.svg',
                 'category' => 'Pertanian & Sembako',
             ],
             [
                 'slug' => 'prod-11',
                 'pelapak_id' => $pelapak2->id,
-                'name' => 'Kue Apem Jawa Tradisional Kukus',
+                'name' => 'Kue Apem Tradisional Kukus',
                 'price' => 2500,
                 'unit' => 'pcs',
                 'is_available' => true,
-                'description' => 'Kue apem tradisional berbahan tepung beras lokal, santan kelapa segar, dan gula aren asli yang dikukus dalam cetakan tanah liat khas. Tekstur lembut kenyal dengan aroma pandan alami yang menggugah selera. Tanpa pengawet, pewarna, atau pemanis buatan. Cocok untuk acara hajatan, selamatan, atau oleh-oleh khas desa. Minimum pemesanan 20 pcs.',
-                'image' => 'https://healthychoice.co.id/cdn/shop/files/Capture00792_1000x1000.jpg?v=1713754629',
+                'description' => 'Kue apem tradisional berbahan tepung beras lokal Rejosari, santan segar, dan gula aren asli. Tekstur lembut kenyal dengan aroma pandan alami, cocok untuk hajatan dan selamatan.',
+                'image' => '/images/products/prod-apem.svg',
                 'category' => 'Olahan Makanan',
             ],
             [
@@ -601,8 +678,8 @@ class DatabaseSeeder extends Seeder
                 'price' => 55000,
                 'unit' => 'pcs',
                 'is_available' => true,
-                'description' => 'Nampan saji bulat diameter 35 cm anyaman bambu pola tradisional dengan finishing natural oil. Multifungsi sebagai nampan makan, alas pajangan buah, dekorasi dinding, atau alas pot tanaman. Setiap produk memiliki motif anyaman unik karena dibuat sepenuhnya dengan tangan oleh pengrajin berpengalaman Dusun Mekarsari. Dilengkapi tali gantung premium.',
-                'image' => 'https://cdngnfi2.sgp1.cdn.digitaloceanspaces.com/gnfi/uploads/images/2021/10/0117452021-lintas-mojo.jpg',
+                'description' => 'Nampan saji bulat diameter 35 cm anyaman bambu pola tradisional karya pengrajin Dusun 3 Desa Rejosari dengan finishing natural oil yang halus dan tahan lama.',
+                'image' => '/images/products/prod-nampan.svg',
                 'category' => 'Kerajinan',
             ],
         ];
@@ -610,22 +687,26 @@ class DatabaseSeeder extends Seeder
             Product::updateOrCreate(['slug' => $item['slug']], $item);
         }
 
-        // Saran & Aspirasi Warga
+        // Saran & Aspirasi Warga (100% Desa Rejosari)
         $sarans = [
             [
-                'name' => 'Warga Desa',
+                'name' => 'Rudi Hartono',
                 'email' => 'rudi@gmail.com',
                 'category' => 'Saran',
-                'message' => 'Mohon diadakan pelatihan pemasaran digital lanjutan untuk produk anyaman bambu kami agar kelak bisa bersaing di pasaran lebih luas lagi. Terima kasih pemdes!',
-                'status' => 'Diterima',
+                'message' => 'Mohon diadakan pelatihan pemasaran digital lanjutan untuk produk anyaman bambu dan UMKM warga Dusun 3 agar dapat menjangkau pasar lebih luas. Terima kasih Pemdes Rejosari!',
+                'status' => 'Diproses',
+                'response' => 'Terima kasih atas masukannya. Pemerintah Desa bersama Pokja UMKM sedang menyusun jadwal pelatihan pemasaran digital pada triwulan mendatang.',
+                'responded_at' => now()->subDays(2),
                 'submitted_date' => '07 Juni 2026',
             ],
             [
-                'name' => 'Warga Desa',
+                'name' => 'Dewi Lestari',
                 'email' => 'dewi.l@gmail.com',
                 'category' => 'Aspirasi',
-                'message' => 'Sangat mengapresiasi keaktifan ibu-ibu kader bidan yang mendampingi gizi tumbuh kembang balita kami di Dusun Kertamulya hingga tuntas bebas stunting.',
-                'status' => 'Diterima',
+                'message' => 'Sangat mengapresiasi keaktifan ibu-ibu kader posyandu dan bidan desa yang mendampingi gizi tumbuh kembang balita kami di Dusun 2 hingga tuntas bebas stunting.',
+                'status' => 'Selesai',
+                'response' => 'Terima kasih atas apresiasinya, Ibu Dewi. Komitmen pencegahan stunting terus kami jaga di seluruh Posyandu Dusun 1 sampai Dusun 6.',
+                'responded_at' => now()->subDays(4),
                 'submitted_date' => '04 Juni 2026',
             ],
         ];
@@ -636,7 +717,7 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        // Monografi Desa
+        // Monografi Desa (100% konsisten 6 Dusun & Kec. Belitang Jaya OKU Timur)
         Monografi::updateOrCreate(
             ['section' => 'kependudukan'],
             [
@@ -668,10 +749,12 @@ class DatabaseSeeder extends Seeder
             [
                 'data' => [
                     'dusunDistribution' => [
-                        ['name' => 'Dusun Rejosari', 'populasi' => 1510, 'kk' => 380],
-                        ['name' => 'Dusun Kertamulya', 'populasi' => 1240, 'kk' => 322],
-                        ['name' => 'Dusun Mekarsari', 'populasi' => 1024, 'kk' => 268],
-                        ['name' => 'Dusun Wanayasa', 'populasi' => 1050, 'kk' => 278],
+                        ['name' => 'Dusun 1', 'populasi' => 894, 'kk' => 230],
+                        ['name' => 'Dusun 2', 'populasi' => 842, 'kk' => 218],
+                        ['name' => 'Dusun 3', 'populasi' => 810, 'kk' => 210],
+                        ['name' => 'Dusun 4', 'populasi' => 788, 'kk' => 204],
+                        ['name' => 'Dusun 5', 'populasi' => 760, 'kk' => 196],
+                        ['name' => 'Dusun 6', 'populasi' => 730, 'kk' => 190],
                     ],
                     'jobDistribution' => [
                         ['name' => 'Petani & Pekebun', 'value' => 1840],
@@ -689,10 +772,10 @@ class DatabaseSeeder extends Seeder
                         ['name' => 'Tidak/Belum Sekolah', 'value' => 154],
                     ],
                     'healthWorkers' => [
-                        ['role' => 'Dokter Umum S1', 'count' => 2, 'status' => 'Aktif di Pustu'],
+                        ['role' => 'Dokter Umum', 'count' => 2, 'status' => 'Aktif di Pustu Rejosari'],
                         ['role' => 'Bidan Desa Terdaftar', 'count' => 4, 'status' => 'Siap Siaga 24 Jam'],
-                        ['role' => 'Perawat Ahli Madya', 'count' => 6, 'status' => 'Layanan Homecare'],
-                        ['role' => 'Kader Posyandu Terlatih', 'count' => 24, 'status' => 'Sukarelawan Aktif'],
+                        ['role' => 'Perawat Ahli Madya', 'count' => 6, 'status' => 'Layanan Kesehatan Warga'],
+                        ['role' => 'Kader Posyandu Terlatih', 'count' => 30, 'status' => 'Aktif di 6 Dusun'],
                     ],
                 ],
             ]
@@ -704,33 +787,73 @@ class DatabaseSeeder extends Seeder
                 'data' => [
                     'areaSize' => '412,5 Hektar',
                     'areaUsage' => [
-                        ['type' => 'Sawah Pertanian', 'size' => '215 Ha'],
-                        ['type' => 'Pemukiman/Rumah', 'size' => '108 Ha'],
-                        ['type' => 'Kebun Campuran', 'size' => '55 Ha'],
-                        ['type' => 'Fasilitas Umum & Jalan', 'size' => '34,5 Ha'],
+                        ['type' => 'Sawah Irigasi & Pertanian', 'size' => '215 Ha'],
+                        ['type' => 'Pemukiman Warga', 'size' => '108 Ha'],
+                        ['type' => 'Perkebunan Karet & Campuran', 'size' => '55 Ha'],
+                        ['type' => 'Fasilitas Umum & Jalan Desa', 'size' => '34,5 Ha'],
                     ],
                     'schools' => [
-                        ['name' => 'PAUD Melati & TK Kartika', 'type' => 'Pendidikan Anak Usia Dini', 'qty' => 3],
+                        ['name' => 'PAUD Melati & TK Kartika Rejosari', 'type' => 'Pendidikan Anak Usia Dini', 'qty' => 3],
                         ['name' => 'SD Negeri Rejosari 1 & 2', 'type' => 'Sekolah Dasar', 'qty' => 2],
-                        ['name' => 'Madrasah Ibtidaiyah Wanayasa', 'type' => 'Pendidikan Dasar Islam', 'qty' => 1],
-                        ['name' => 'SMP Negeri Kertarahayu 2', 'type' => 'Sekolah Menengah Pertama', 'qty' => 1],
-                        ['name' => 'Pondok Pesantren Al-Hidayah', 'type' => 'Pariwisata & Religi', 'qty' => 1],
+                        ['name' => 'Madrasah Ibtidaiyah Rejosari', 'type' => 'Pendidikan Dasar Islam', 'qty' => 1],
+                        ['name' => 'SMP Negeri 1 Belitang Jaya', 'type' => 'Sekolah Menengah Pertama', 'qty' => 1],
+                        ['name' => 'Pondok Pesantren Al-Hidayah Rejosari', 'type' => 'Pendidikan Keagamaan', 'qty' => 1],
                     ],
                     'healthFacilities' => [
                         ['name' => 'Puskesmas Pembantu (Pustu) Rejosari', 'type' => 'Layanan Primer', 'qty' => 1],
-                        ['name' => 'Pos Kesehatan Desa (Poskesdes)', 'type' => 'Layanan Darurat', 'qty' => 1],
-                        ['name' => 'Balai Kesehatan Posyandu Dusun', 'type' => 'Kesehatan Ibu & Anak', 'qty' => 4],
-                        ['name' => 'Apotek Mandiri Desa', 'type' => 'Penyedia Obat', 'qty' => 1],
+                        ['name' => 'Pos Kesehatan Desa (Poskesdes)', 'type' => 'Layanan Kesehatan Dasar', 'qty' => 1],
+                        ['name' => 'Balai Posyandu Dusun 1–6', 'type' => 'Kesehatan Ibu & Anak', 'qty' => 6],
+                        ['name' => 'Apotek & Toko Obat Desa', 'type' => 'Penyedia Obat', 'qty' => 1],
                     ],
                     'publicFacilities' => [
-                        ['name' => 'Kantor Kepala Desa & Aula Utama', 'category' => 'Administrasi', 'desc' => 'Pelayanan prima berpendingin AC, ramah disabilitas'],
-                        ['name' => 'Balai Dusun Bersama', 'category' => 'Kemasyarakatan', 'desc' => 'Tersedia di 4 Dusun untuk sarana rembuk warga dan adat'],
-                        ['name' => 'Lapangan Sepak Bola & Gelanggang Voli', 'category' => 'Olahraga', 'desc' => 'Fasilitas olahraga warga terbuka lengkap dengan lampu malam'],
-                        ['name' => 'Masjid Jame Al-Barokah + 8 Mushola', 'category' => 'Peribadatan', 'desc' => 'Tersebar proporsional menunjang kerukunan spiritual penduduk'],
-                        ['name' => 'Gereja Kristen Protestan Kasih', 'category' => 'Peribadatan', 'desc' => 'Fasilitas ibadah umat Kristiani di Dusun Kertamulya'],
-                        ['name' => 'Jalan Desa Serta Penghubung Dusun', 'category' => 'Infrastruktur', 'desc' => '8,5 km jalan rabat beton berpori + 4,2 km jalan aspal halus'],
+                        ['name' => 'Kantor Kepala Desa & Balai Desa Rejosari', 'category' => 'Administrasi', 'desc' => 'Pusat pelayanan administrasi pemerintahan desa yang ramah warga', 'status' => 'Aktif & Beroperasi'],
+                        ['name' => 'Balai Dusun Bersama (Dusun 1–6)', 'category' => 'Kemasyarakatan', 'desc' => 'Tersedia di 6 Dusun untuk sarana musyawarah warga dan kegiatan sosial', 'status' => 'Aktif & Beroperasi'],
+                        ['name' => 'Lapangan Desa & Sarana Olahraga', 'category' => 'Olahraga', 'desc' => 'Lapangan sepak bola dan gelanggang voli terbuka untuk masyarakat', 'status' => 'Aktif & Beroperasi'],
+                        ['name' => 'Masjid Darussalam & 8 Mushola', 'category' => 'Peribadatan', 'desc' => 'Tersebar di seluruh dusun menunjang kegiatan keagamaan warga', 'status' => 'Aktif & Beroperasi'],
+                        ['name' => 'Gereja Kristen Protestan Dusun 4', 'category' => 'Peribadatan', 'desc' => 'Fasilitas ibadah umat Kristiani di lingkungan Dusun 4 Desa Rejosari', 'status' => 'Aktif & Beroperasi'],
+                        ['name' => 'Jalan Desa & Penghubung Antar Dusun', 'category' => 'Infrastruktur', 'desc' => '8,5 km jalan rabat beton + 4,2 km jalan aspal penghubung 6 dusun', 'status' => 'Baik & Terawat'],
                     ],
                 ],
+            ]
+        );
+
+        // Transparansi APBDes Tahun 2026
+        $apbdesItems = [
+            ['tahun' => 2026, 'kategori' => 'Pendapatan', 'uraian' => 'Dana Desa (APBN)', 'anggaran' => 1125000000, 'realisasi' => 980000000, 'keterangan' => 'Transfer Dana Desa dari Pemerintah Pusat', 'sort_order' => 1],
+            ['tahun' => 2026, 'kategori' => 'Pendapatan', 'uraian' => 'Alokasi Dana Desa (ADD)', 'anggaran' => 540000000, 'realisasi' => 495000000, 'keterangan' => 'Alokasi dari APBD Kabupaten OKU Timur', 'sort_order' => 2],
+            ['tahun' => 2026, 'kategori' => 'Pendapatan', 'uraian' => 'Pendapatan Asli Desa (PADes)', 'anggaran' => 85000000, 'realisasi' => 72500000, 'keterangan' => 'Hasil pengelolaan aset dan BUMDes Rejosari', 'sort_order' => 3],
+            ['tahun' => 2026, 'kategori' => 'Pendapatan', 'uraian' => 'Bagi Hasil Pajak & Retribusi Daerah', 'anggaran' => 65000000, 'realisasi' => 58000000, 'keterangan' => 'Bagian dari pajak daerah Kabupaten OKU Timur', 'sort_order' => 4],
+
+            ['tahun' => 2026, 'kategori' => 'Belanja', 'uraian' => 'Bidang Penyelenggaraan Pemerintahan Desa', 'anggaran' => 520000000, 'realisasi' => 482000000, 'keterangan' => 'Siltap perangkat desa, operasional kantor, dan layanan digital', 'sort_order' => 1],
+            ['tahun' => 2026, 'kategori' => 'Belanja', 'uraian' => 'Bidang Pelaksanaan Pembangunan Desa', 'anggaran' => 745000000, 'realisasi' => 660000000, 'keterangan' => 'Jalan usaha tani, rabat beton, TPT Dusun 1, dan sumur bor', 'sort_order' => 2],
+            ['tahun' => 2026, 'kategori' => 'Belanja', 'uraian' => 'Bidang Pembinaan Kemasyarakatan', 'anggaran' => 165000000, 'realisasi' => 148000000, 'keterangan' => 'Pembinaan Karang Taruna, PKK, LPMD, dan keagamaan', 'sort_order' => 3],
+            ['tahun' => 2026, 'kategori' => 'Belanja', 'uraian' => 'Bidang Pemberdayaan Masyarakat', 'anggaran' => 215000000, 'realisasi' => 190000000, 'keterangan' => 'Ketahanan pangan, pelatihan UMKM, dan Koperasi Merah Putih', 'sort_order' => 4],
+            ['tahun' => 2026, 'kategori' => 'Belanja', 'uraian' => 'Bidang Penanggulangan Bencana & Mendesak', 'anggaran' => 140000000, 'realisasi' => 112000000, 'keterangan' => 'BLT Dana Desa dan tanggap darurat lingkungan', 'sort_order' => 5],
+
+            ['tahun' => 2026, 'kategori' => 'Pembiayaan', 'uraian' => 'SILPA Tahun Sebelumnya', 'anggaran' => 45000000, 'realisasi' => 45000000, 'keterangan' => 'Sisa Lebih Perhitungan Anggaran tahun sebelumnya', 'sort_order' => 1],
+            ['tahun' => 2026, 'kategori' => 'Pembiayaan', 'uraian' => 'Penyertaan Modal BUMDes & Koperasi Desa', 'anggaran' => 75000000, 'realisasi' => 60000000, 'keterangan' => 'Penguatan modal unit usaha pertanian dan UMKM desa', 'sort_order' => 2],
+        ];
+        foreach ($apbdesItems as $apb) {
+            Apbdes::updateOrCreate(
+                ['tahun' => $apb['tahun'], 'kategori' => $apb['kategori'], 'uraian' => $apb['uraian']],
+                $apb
+            );
+        }
+
+        // Contoh Permohonan Layanan Surat Online
+        SuratRequest::updateOrCreate(
+            ['tracking_code' => 'SRT-2026-0001'],
+            [
+                'jenis_surat' => 'Surat Keterangan Domisili',
+                'nama_pemohon' => 'Hendra Wijaya',
+                'nik' => '1608171204950001',
+                'no_hp' => '6281278901234',
+                'dusun' => 'Dusun 1',
+                'alamat' => 'Dusun 1 RT 02/RW 01, Desa Rejosari',
+                'keperluan' => 'Persyaratan administrasi pembukaan rekening bank dan melamar pekerjaan.',
+                'status' => 'Selesai',
+                'nomor_surat' => '470/012/PEM-RJS/VI/2026',
+                'catatan_admin' => 'Surat sudah ditandatangani Kepala Desa dan siap diambil di loket Kantor Desa Rejosari.',
             ]
         );
     }

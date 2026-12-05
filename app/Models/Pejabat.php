@@ -10,11 +10,13 @@ class Pejabat extends Model
         'slug',
         'name',
         'position',
+        'period',
         'type',
         'image',
         'contact',
         'email',
         'profile',
+        'quote',
         'sort_order',
     ];
 }

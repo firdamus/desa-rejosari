@@ -17,7 +17,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
             <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Tanggal</label>
-            <input type="text" name="date" required value="{{ old('date', $kegiatan->date ?? '20 Juni 2026') }}" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" />
+            <input type="text" name="date" required value="{{ old('date', $kegiatan->date ?? now()->translatedFormat('d F Y')) }}" placeholder="Contoh: 15 Juni 2026" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" />
         </div>
         <div>
             <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Waktu</label>
@@ -35,7 +35,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
             <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Lokasi</label>
-            <input type="text" name="location" required value="{{ old('location', $kegiatan->location) }}" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" />
+            <input type="text" name="location" required value="{{ old('location', $kegiatan->location) }}" placeholder="Contoh: Aula Kantor Desa Rejosari" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" />
         </div>
         <div>
             <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Penyelenggara</label>

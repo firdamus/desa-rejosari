@@ -14,11 +14,27 @@ class GaleriController extends Controller
 {
     use HandlesImageUpload;
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        $galeris = Galeri::latest()->paginate(12);
+        $q = trim((string) $request->query('q', ''));
+        $category = (string) $request->query('category', '');
 
-        return view('backend.galeri.index', compact('galeris'));
+        $query = Galeri::latest();
+
+        if ($q !== '') {
+            $query->where(function ($sub) use ($q): void {
+                $sub->where('title', 'like', "%{$q}%")
+                    ->orWhere('description', 'like', "%{$q}%");
+            });
+        }
+
+        if ($category !== '') {
+            $query->where('category', $category);
+        }
+
+        $galeris = $query->paginate(12)->withQueryString();
+
+        return view('backend.galeri.index', compact('galeris', 'q', 'category'));
     }
 
     public function create(): View
@@ -70,7 +86,7 @@ class GaleriController extends Controller
             'category' => $validated['category'],
             'date' => $validated['date'],
             'description' => $validated['description'] ?? null,
-            'image' => $this->resolveImage($request, 'image_file', 'image', $galeri->image),
+            'image' => $this->resolveImage($request, 'image_file', 'image', $galeri->image, $galeri->image),
         ]);
 
         return redirect()->route('admin.galeri.index')->with('success', 'Foto galeri berhasil diperbarui.');
@@ -78,6 +94,7 @@ class GaleriController extends Controller
 
     public function destroy(Galeri $galeri): RedirectResponse
     {
+        $this->deleteUploadedImage($galeri->image);
         $galeri->delete();
 
         return redirect()->route('admin.galeri.index')->with('success', 'Foto galeri berhasil dihapus.');

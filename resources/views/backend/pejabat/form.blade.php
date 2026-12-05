@@ -21,7 +21,7 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
         <div>
             <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Kelompok</label>
             <select name="type" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white">
@@ -29,6 +29,10 @@
                     <option value="{{ $t }}" @selected(old('type', $pejabat->type) === $t)>{{ $t }}</option>
                 @endforeach
             </select>
+        </div>
+        <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Masa Jabatan</label>
+            <input type="text" name="period" value="{{ old('period', $pejabat->period ?? '2021 – 2029') }}" placeholder="2021 – 2029" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" />
         </div>
         <div>
             <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Kontak</label>
@@ -46,18 +50,27 @@
     </div>
 
     <div>
-        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Profil &amp; Tugas</label>
+        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Profil &amp; Tugas Pokok</label>
         <textarea name="profile" rows="4" required class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm">{{ old('profile', $pejabat->profile) }}</textarea>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Upload Foto</label>
-            <input type="file" name="image_file" accept="image/*" class="w-full text-xs border border-gray-200 rounded-xl p-2" />
-        </div>
-        <div>
-            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">URL Foto</label>
-            <input type="text" name="image" value="{{ old('image', $pejabat->image) }}" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" />
+    <div>
+        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Kutipan / Motto Pengabdian (Opsional)</label>
+        <textarea name="quote" rows="2" placeholder="Tulis kutipan singkat pejabat ini..." class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm">{{ old('quote', $pejabat->quote) }}</textarea>
+    </div>
+
+    <div class="space-y-2">
+        <label class="block text-xs font-bold text-gray-700 uppercase">Preview &amp; Foto Pejabat</label>
+        <img id="pejabat-img-preview" src="{{ old('image', $pejabat->image) ?: '/images/avatars/pejabat-default.svg' }}" alt="Preview" class="h-32 w-28 object-cover object-top rounded-xl border border-gray-200 bg-gray-50" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Upload Foto</label>
+                <input type="file" name="image_file" accept="image/*" data-preview-target="pejabat-img-preview" class="w-full text-xs border border-gray-200 rounded-xl p-2" />
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">URL / Path Foto</label>
+                <input type="text" name="image" value="{{ old('image', $pejabat->image) }}" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" />
+            </div>
         </div>
     </div>
 
