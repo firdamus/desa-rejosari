@@ -18,10 +18,10 @@
         {{-- Lacak Status Surat --}}
         <form method="GET" action="{{ route('surat.index') }}" class="bg-white/10 backdrop-blur-xs border border-white/20 rounded-2xl p-4 sm:p-5 w-full lg:w-96 space-y-2.5">
             <label for="track-kode" class="block text-xs font-bold uppercase tracking-wider text-amber-300">Cek Status Permohonan Surat</label>
-            <div class="flex gap-2">
+            <div class="flex flex-col sm:flex-row gap-2">
                 <input id="track-kode" type="text" name="kode" value="{{ $kode }}" placeholder="Masukkan kode (mis. SRT-2026-0001)"
                        class="flex-1 px-3.5 py-2.5 rounded-xl bg-white text-gray-900 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-400" />
-                <button type="submit" class="px-4 py-2.5 bg-amber-400 hover:bg-amber-500 text-gray-950 font-black rounded-xl text-xs cursor-pointer">
+                <button type="submit" class="w-full sm:w-auto px-4 py-2.5 bg-amber-400 hover:bg-amber-500 text-gray-950 font-black rounded-xl text-xs cursor-pointer">
                     Lacak
                 </button>
             </div>

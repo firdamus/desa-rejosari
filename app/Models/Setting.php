@@ -57,7 +57,7 @@ class Setting extends Model
             'social_instagram' => 'https://instagram.com',
             'social_youtube' => 'https://youtube.com',
             'social_tiktok' => 'https://tiktok.com',
-            'meta_description' => 'Portal resmi Pemerintah Desa Rejosari, Kecamatan Belitang Jaya, Kabupaten OKU Timur, Provinsi Sumatera Selatan. Layanan surat online, berita desa, data monografi, transparansi APBDes, dan Lapak UMKM.',
+            'meta_description' => 'Portal resmi Pemerintah Desa Rejosari, Kecamatan Belitang Jaya, Kabupaten OKU Timur, Provinsi Sumatera Selatan. Layanan surat online, berita desa, data monografi, dan Lapak UMKM.',
         ];
     }
 

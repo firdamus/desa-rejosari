@@ -108,11 +108,11 @@
 }
 
 .shadow-xxs {
-  box-shadow: 0 1px 2px rgba(16, 185, 129, 0.02), 0 2px 4px rgba(16, 185, 129, 0.01);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
 }
 
 .shadow-xs {
-  box-shadow: 0 2px 4px rgba(16, 185, 129, 0.03), 0 4px 8px rgba(16, 185, 129, 0.02);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .shadow-inner-em {
@@ -125,9 +125,188 @@ html {
 }
 
 body {
-  background-color: #f9fafb;
+  background-color: #f1f5f9;
 }
 
 button, select, input, textarea {
   font-family: inherit;
+}
+
+/* =========================================================
+   CRISP & VISIBLE BORDERS + UNIFORM FORM POLISH (ALL PAGES)
+   ========================================================= */
+
+/* Thicker, higher-contrast borders for light cards, panels, and dividers */
+.ui-crisp .border-gray-100,
+.ui-crisp .border-gray-200,
+.ui-crisp .border-slate-100,
+.ui-crisp .border-slate-200 {
+  border-color: #cbd5e1;
+}
+
+.ui-crisp .border-gray-100.border,
+.ui-crisp .border-gray-200.border,
+.ui-crisp .border-slate-200.border,
+.ui-crisp .border-emerald-100.border,
+.ui-crisp .border-emerald-200.border,
+.ui-crisp .border-amber-200.border,
+.ui-crisp .border-indigo-200.border,
+.ui-crisp .border-red-200.border {
+  border-width: 1.5px;
+}
+
+.ui-crisp .border-b.border-gray-100,
+.ui-crisp .border-b.border-gray-200,
+.ui-crisp .border-b.border-slate-200,
+.ui-crisp .border-t.border-gray-100,
+.ui-crisp .border-t.border-gray-200,
+.ui-crisp .border-t.border-slate-200 {
+  border-width: 0;
+}
+
+.ui-crisp .border-b.border-gray-100,
+.ui-crisp .border-b.border-gray-200,
+.ui-crisp .border-b.border-slate-200 {
+  border-bottom-width: 1.5px;
+  border-bottom-color: #cbd5e1;
+}
+
+.ui-crisp .border-t.border-gray-100,
+.ui-crisp .border-t.border-gray-200,
+.ui-crisp .border-t.border-slate-200 {
+  border-top-width: 1.5px;
+  border-top-color: #cbd5e1;
+}
+
+/* Clearer horizontal dividers in lists and tables */
+.ui-crisp .divide-gray-100 > :not(:last-child),
+.ui-crisp .divide-slate-100 > :not(:last-child) {
+  border-bottom-width: 1.5px;
+  border-bottom-color: #cbd5e1;
+}
+
+.ui-crisp table thead th {
+  border-bottom: 1.5px solid #cbd5e1;
+  background-color: #f8fafc;
+  color: #475569;
+  font-weight: 800;
+}
+
+/* Uniform, crisp form inputs across Admin & Frontend */
+.ui-crisp input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="range"]),
+.ui-crisp select,
+.ui-crisp textarea {
+  border: 1.5px solid #94a3b8;
+  background-color: #ffffff;
+  color: #0f172a;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.ui-crisp input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="range"]):not([type="file"]),
+.ui-crisp select {
+  min-height: 42px;
+}
+
+.ui-crisp input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):hover,
+.ui-crisp select:hover,
+.ui-crisp textarea:hover {
+  border-color: #64748b;
+}
+
+.ui-crisp input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):focus,
+.ui-crisp select:focus,
+.ui-crisp textarea:focus {
+  outline: none;
+  border-color: #1a5c2a;
+  box-shadow: 0 0 0 3px rgba(26, 92, 42, 0.16);
+}
+
+/* Clean, modern file input styling matching text input height */
+.ui-crisp input[type="file"] {
+  min-height: 42px;
+  padding: 5px 10px;
+  display: flex;
+  align-items: center;
+  font-size: 0.75rem;
+  color: #475569;
+  cursor: pointer;
+}
+
+.ui-crisp input[type="file"]::file-selector-button {
+  margin-right: 0.75rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 0.5rem;
+  border: 1.5px solid #86efac;
+  background-color: #ecfdf5;
+  color: #1a5c2a;
+  font-weight: 700;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ui-crisp input[type="file"]::file-selector-button:hover {
+  background-color: #d1fae5;
+  border-color: #1a5c2a;
+}
+
+/* Crisp checkboxes */
+.ui-crisp input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  accent-color: #1a5c2a;
+  border: 1.5px solid #94a3b8;
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+/* Section header accent & WYSIWYG box */
+.ui-crisp [data-wysiwyg] > div {
+  border: 1.5px solid #94a3b8;
+}
+
+.ui-crisp [data-wysiwyg] > div > div:first-child {
+  border-bottom: 1.5px solid #cbd5e1;
+}
+
+/* Keep small search/filter inputs in admin headers compact */
+.ui-crisp form[method="GET"] input[type="text"],
+.ui-crisp form[method="GET"] select {
+  min-height: 36px;
+}
+
+/* Keep inputs inside dark emerald boxes crisp on white background */
+.ui-crisp .bg-\[\#1a5c2a\] input,
+.ui-crisp .from-\[\#123d1d\] input {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+/* =========================================================
+   MOBILE & TABLET RESPONSIVENESS HELPERS
+   ========================================================= */
+html,
+body {
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+.touch-scroll {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.touch-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .ui-crisp table {
+    min-width: 600px;
+  }
+
+  .ui-crisp input:not([type="checkbox"]):not([type="radio"]),
+  .ui-crisp select,
+  .ui-crisp textarea {
+    font-size: 16px;
+  }
 }

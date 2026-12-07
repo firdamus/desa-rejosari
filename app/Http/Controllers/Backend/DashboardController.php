@@ -3,12 +3,10 @@
 namespace App\Http\Controllers\Backend;
 
 use App\Http\Controllers\Controller;
-use App\Models\Apbdes;
 use App\Models\Banner;
 use App\Models\Berita;
 use App\Models\Galeri;
 use App\Models\Kegiatan;
-use App\Models\Newsletter;
 use App\Models\Pejabat;
 use App\Models\Pelapak;
 use App\Models\Product;
@@ -29,10 +27,8 @@ class DashboardController extends Controller
             'pelapak' => Pelapak::count(),
             'products' => Product::count(),
             'saran' => SaranMasukan::count(),
-            'newsletter' => Newsletter::count(),
             'surat' => SuratRequest::count(),
             'surat_pending' => SuratRequest::whereIn('status', ['Diajukan', 'Diproses'])->count(),
-            'apbdes' => Apbdes::count(),
             'total_views' => (int) Berita::sum('views'),
         ];
 

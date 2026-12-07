@@ -29,21 +29,21 @@
                     Sajian statistik lengkap kependudukan, kondisi sosial ekonomi, persebaran 6 dusun, tingkat pendidikan, dan prasarana umum {{ $siteSettings['village_name'] }}, {{ $siteSettings['district_name'] }}.
                 </p>
             </div>
-            <div class="flex flex-col sm:items-end gap-3">
-                <div class="flex flex-wrap gap-2 print:hidden">
+            <div class="flex flex-col sm:items-end gap-3 w-full lg:w-auto">
+                <div class="flex flex-nowrap sm:flex-wrap overflow-x-auto touch-scroll gap-2 pb-1 print:hidden">
                     @foreach(['kependudukan' => 'Kependudukan', 'sosial-ekonomi' => 'Sosial Ekonomi', 'prasarana' => 'Prasarana'] as $k => $lbl)
                         <a href="{{ route('monografi.index', $k) }}"
-                           class="px-4 py-2 rounded-xl text-xs font-bold transition-all border {{ $sub === $k ? 'bg-[#1a5c2a] text-white border-[#1a5c2a] shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:border-[#1a5c2a] hover:text-[#1a5c2a]' }}">
+                           class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all border {{ $sub === $k ? 'bg-[#1a5c2a] text-white border-[#1a5c2a] shadow-sm' : 'bg-white text-gray-600 border-slate-300 hover:border-[#1a5c2a] hover:text-[#1a5c2a]' }}">
                             {{ $lbl }}
                         </a>
                     @endforeach
                 </div>
                 <div class="flex flex-wrap gap-2 print:hidden">
-                    <button type="button" onclick="window.print()" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold cursor-pointer">
+                    <button type="button" onclick="window.print()" class="flex-1 sm:flex-none px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold cursor-pointer">
                         Cetak / Simpan PDF
                     </button>
-                    <a href="{{ route('monografi.export') }}" class="px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-[#1a5c2a] border border-emerald-200 rounded-xl text-xs font-bold">
-                        Unduh Ringkasan CSV
+                    <a href="{{ route('monografi.export') }}" class="flex-1 sm:flex-none text-center px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-[#1a5c2a] border border-emerald-300 rounded-xl text-xs font-bold">
+                        Unduh CSV
                     </a>
                 </div>
             </div>
@@ -52,7 +52,7 @@
         {{-- KEPENDUDUKAN --}}
         @if($sub === 'kependudukan')
             <div class="space-y-8 animate-fade-in" id="monografi-kependudukan">
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                     <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-xs space-y-4">
                         <span class="text-xs font-bold text-gray-500 uppercase">Jumlah Penduduk</span>
                         <div class="space-y-1">

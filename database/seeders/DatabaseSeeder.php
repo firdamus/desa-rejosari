@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Apbdes;
 use App\Models\Banner;
 use App\Models\Berita;
 use App\Models\Galeri;
@@ -816,29 +815,6 @@ class DatabaseSeeder extends Seeder
                 ],
             ]
         );
-
-        // Transparansi APBDes Tahun 2026
-        $apbdesItems = [
-            ['tahun' => 2026, 'kategori' => 'Pendapatan', 'uraian' => 'Dana Desa (APBN)', 'anggaran' => 1125000000, 'realisasi' => 980000000, 'keterangan' => 'Transfer Dana Desa dari Pemerintah Pusat', 'sort_order' => 1],
-            ['tahun' => 2026, 'kategori' => 'Pendapatan', 'uraian' => 'Alokasi Dana Desa (ADD)', 'anggaran' => 540000000, 'realisasi' => 495000000, 'keterangan' => 'Alokasi dari APBD Kabupaten OKU Timur', 'sort_order' => 2],
-            ['tahun' => 2026, 'kategori' => 'Pendapatan', 'uraian' => 'Pendapatan Asli Desa (PADes)', 'anggaran' => 85000000, 'realisasi' => 72500000, 'keterangan' => 'Hasil pengelolaan aset dan BUMDes Rejosari', 'sort_order' => 3],
-            ['tahun' => 2026, 'kategori' => 'Pendapatan', 'uraian' => 'Bagi Hasil Pajak & Retribusi Daerah', 'anggaran' => 65000000, 'realisasi' => 58000000, 'keterangan' => 'Bagian dari pajak daerah Kabupaten OKU Timur', 'sort_order' => 4],
-
-            ['tahun' => 2026, 'kategori' => 'Belanja', 'uraian' => 'Bidang Penyelenggaraan Pemerintahan Desa', 'anggaran' => 520000000, 'realisasi' => 482000000, 'keterangan' => 'Siltap perangkat desa, operasional kantor, dan layanan digital', 'sort_order' => 1],
-            ['tahun' => 2026, 'kategori' => 'Belanja', 'uraian' => 'Bidang Pelaksanaan Pembangunan Desa', 'anggaran' => 745000000, 'realisasi' => 660000000, 'keterangan' => 'Jalan usaha tani, rabat beton, TPT Dusun 1, dan sumur bor', 'sort_order' => 2],
-            ['tahun' => 2026, 'kategori' => 'Belanja', 'uraian' => 'Bidang Pembinaan Kemasyarakatan', 'anggaran' => 165000000, 'realisasi' => 148000000, 'keterangan' => 'Pembinaan Karang Taruna, PKK, LPMD, dan keagamaan', 'sort_order' => 3],
-            ['tahun' => 2026, 'kategori' => 'Belanja', 'uraian' => 'Bidang Pemberdayaan Masyarakat', 'anggaran' => 215000000, 'realisasi' => 190000000, 'keterangan' => 'Ketahanan pangan, pelatihan UMKM, dan Koperasi Merah Putih', 'sort_order' => 4],
-            ['tahun' => 2026, 'kategori' => 'Belanja', 'uraian' => 'Bidang Penanggulangan Bencana & Mendesak', 'anggaran' => 140000000, 'realisasi' => 112000000, 'keterangan' => 'BLT Dana Desa dan tanggap darurat lingkungan', 'sort_order' => 5],
-
-            ['tahun' => 2026, 'kategori' => 'Pembiayaan', 'uraian' => 'SILPA Tahun Sebelumnya', 'anggaran' => 45000000, 'realisasi' => 45000000, 'keterangan' => 'Sisa Lebih Perhitungan Anggaran tahun sebelumnya', 'sort_order' => 1],
-            ['tahun' => 2026, 'kategori' => 'Pembiayaan', 'uraian' => 'Penyertaan Modal BUMDes & Koperasi Desa', 'anggaran' => 75000000, 'realisasi' => 60000000, 'keterangan' => 'Penguatan modal unit usaha pertanian dan UMKM desa', 'sort_order' => 2],
-        ];
-        foreach ($apbdesItems as $apb) {
-            Apbdes::updateOrCreate(
-                ['tahun' => $apb['tahun'], 'kategori' => $apb['kategori'], 'uraian' => $apb['uraian']],
-                $apb
-            );
-        }
 
         // Contoh Permohonan Layanan Surat Online
         SuratRequest::updateOrCreate(

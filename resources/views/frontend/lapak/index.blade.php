@@ -5,14 +5,14 @@
 @section('content')
 <div class="pb-16" id="lapak-section">
     {{-- Page Banner --}}
-    <div class="relative bg-[#1a5c2a] h-56 sm:h-72 overflow-hidden mb-8">
-        <img src="{{ asset('images/lapak.jpg') }}" alt="Lapak Desa" class="w-full h-full object-cover opacity-30" />
-        <div class="absolute inset-0 flex flex-col justify-center px-6 sm:px-12">
-            <div class="max-w-7xl mx-auto w-full space-y-3">
-                <span class="text-emerald-300 italic text-sm">Dari Desa, Untuk Kita Semua</span>
-                <h1 class="text-3xl sm:text-5xl font-black text-white">Lapak {{ $siteSettings['village_name'] }}</h1>
-                <p class="text-emerald-100 text-sm max-w-lg">Dukung produk lokal dan UMKM {{ $siteSettings['village_name'] }}. Belanja mudah, aman, dan bantu perekonomian desa berkembang.</p>
-                <form method="GET" action="{{ route('lapak.index') }}" class="flex items-center gap-3 mt-2 max-w-md">
+    <div class="relative bg-[#1a5c2a] py-8 sm:py-12 lg:py-14 overflow-hidden mb-6 sm:mb-8">
+        <img src="{{ asset('images/lapak.jpg') }}" alt="Lapak Desa" class="absolute inset-0 w-full h-full object-cover opacity-30" />
+        <div class="relative z-10 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto w-full space-y-2.5 sm:space-y-3">
+                <span class="text-emerald-300 italic text-xs sm:text-sm block">Dari Desa, Untuk Kita Semua</span>
+                <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black text-white leading-tight">Lapak {{ $siteSettings['village_name'] }}</h1>
+                <p class="text-emerald-100 text-xs sm:text-sm max-w-lg leading-relaxed">Dukung produk lokal dan UMKM {{ $siteSettings['village_name'] }}. Belanja mudah, aman, dan bantu perekonomian desa berkembang.</p>
+                <form method="GET" action="{{ route('lapak.index') }}" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1 max-w-md">
                     <input type="hidden" name="category" value="{{ $category }}">
                     <input type="hidden" name="pelapak" value="{{ $pelapakSlug }}">
                     <input type="hidden" name="sort" value="{{ $sort }}">
@@ -22,9 +22,9 @@
                         name="q"
                         value="{{ $search }}"
                         placeholder="Cari produk desa..."
-                        class="flex-1 px-4 py-2.5 rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-emerald-400 bg-white"
+                        class="flex-1 px-4 py-2.5 rounded-xl text-sm text-gray-800 bg-white"
                     />
-                    <button type="submit" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition-all cursor-pointer">
+                    <button type="submit" class="px-5 py-2.5 bg-amber-400 hover:bg-amber-500 text-gray-950 rounded-xl text-sm font-bold transition-all cursor-pointer">
                         Cari
                     </button>
                 </form>
@@ -32,10 +32,10 @@
         </div>
     </div>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-        <div class="flex flex-col lg:flex-row gap-8" id="lapak-main-layout">
-            {{-- SIDEBAR KIRI --}}
-            <aside class="w-full lg:w-64 flex-shrink-0 space-y-5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16">
+        <div class="flex flex-col lg:flex-row gap-6 lg:gap-8" id="lapak-main-layout">
+            {{-- SIDEBAR KIRI (Grid 2 kolom di Tablet, Sidebar di Desktop) --}}
+            <aside class="w-full lg:w-64 flex-shrink-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4 sm:gap-5 h-fit">
                 <div class="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm space-y-3">
                     <h3 class="font-bold text-gray-900 text-sm border-l-4 border-[#1a5c2a] pl-3">Kategori Produk</h3>
                     <ul class="space-y-1">

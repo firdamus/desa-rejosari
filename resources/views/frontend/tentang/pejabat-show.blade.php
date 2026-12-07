@@ -15,27 +15,27 @@
 @endphp
 <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6">
     <div class="pb-16" id="pejabat-detail-page">
-        <div class="relative rounded-2xl overflow-hidden h-64 sm:h-80 bg-gray-200 shadow-md mb-8">
-            <img src="{{ asset('images/gedung-pemerintahan.jpg') }}" alt="Kantor Pemerintah" class="w-full h-full object-cover" />
-            <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-black/20"></div>
+        <div class="relative rounded-2xl overflow-hidden min-h-[280px] sm:h-80 bg-gray-900 shadow-md mb-8 flex flex-col justify-between p-5 sm:p-8">
+            <img src="{{ asset('images/gedung-pemerintahan.jpg') }}" alt="Kantor Pemerintah" class="absolute inset-0 w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-r from-black/90 via-black/65 to-black/30"></div>
 
-            <div class="absolute top-4 left-4 sm:top-6 sm:left-6 z-20">
+            <div class="relative z-20">
                 <a href="{{ route('tentang.index', 'pemerintahan') }}"
                    class="inline-flex items-center gap-1.5 bg-white text-gray-800 hover:bg-gray-100 font-semibold text-xs px-3 py-1.5 rounded-lg shadow transition-all">
                     &larr; Kembali
                 </a>
             </div>
 
-            <div class="absolute bottom-0 left-0 right-0 flex items-end gap-6 px-6 sm:px-10 pb-6">
-                <div class="w-28 sm:w-36 h-36 sm:h-44 rounded-xl overflow-hidden border-4 border-white shadow-xl flex-shrink-0 bg-gray-100">
+            <div class="relative z-20 flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-6 pt-6">
+                <div class="w-24 sm:w-36 h-32 sm:h-44 rounded-xl overflow-hidden border-4 border-white shadow-xl flex-shrink-0 bg-gray-100">
                     <img src="{{ $pejabat->image }}" alt="{{ $pejabat->name }}" class="w-full h-full object-cover object-top" />
                 </div>
-                <div class="pb-2 text-white space-y-1.5">
+                <div class="pb-1 text-white space-y-1">
                     <span class="text-xs text-emerald-300 font-semibold block">Pemerintah {{ $siteSettings['village_name'] }}</span>
-                    <h1 class="text-xl sm:text-3xl font-black leading-tight">{{ $pejabat->position }}</h1>
-                    <h2 class="text-lg sm:text-2xl font-bold text-emerald-200">{{ $pejabat->name }}</h2>
+                    <h1 class="text-lg sm:text-3xl font-black leading-tight">{{ $pejabat->position }}</h1>
+                    <h2 class="text-base sm:text-2xl font-bold text-emerald-200">{{ $pejabat->name }}</h2>
                     <div class="w-12 h-1 bg-amber-400 rounded-full mt-1"></div>
-                    <p class="text-sm text-gray-300 hidden sm:block">{{ $siteSettings['tagline'] }}</p>
+                    <p class="text-xs sm:text-sm text-gray-300">{{ $siteSettings['tagline'] }}</p>
                 </div>
             </div>
         </div>

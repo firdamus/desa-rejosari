@@ -15,8 +15,6 @@ Route::get('/berita/{slug}', [PortalController::class, 'beritaShow'])->name('ber
 Route::get('/monografi/unduh-csv', [PortalController::class, 'monografiExport'])->name('monografi.export');
 Route::get('/monografi/{sub?}', [PortalController::class, 'monografi'])->name('monografi.index');
 
-Route::get('/apbdes', [PortalController::class, 'apbdes'])->name('apbdes.index');
-
 Route::get('/layanan-surat', [PortalController::class, 'suratIndex'])->name('surat.index');
 Route::post('/layanan-surat', [PortalController::class, 'storeSurat'])->middleware('throttle:10,1')->name('surat.store');
 
@@ -29,6 +27,5 @@ Route::get('/lapak/produk/{slug}', [PortalController::class, 'lapakShow'])->name
 Route::get('/lapak/pelapak/{slug}', [PortalController::class, 'pelapakShow'])->name('pelapak.show');
 
 Route::post('/saran', [PortalController::class, 'storeSaran'])->middleware('throttle:10,1')->name('saran.store');
-Route::post('/newsletter', [PortalController::class, 'storeNewsletter'])->middleware('throttle:10,1')->name('newsletter.store');
 
 Route::get('/sitemap.xml', [PortalController::class, 'sitemap'])->name('sitemap');

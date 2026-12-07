@@ -12,24 +12,24 @@
 <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6">
     <div class="space-y-12 pb-16" id="tentang-desa-container">
         {{-- Cover --}}
-        <section class="relative h-96 rounded-2xl overflow-hidden shadow-lg" id="about-cover">
+        <section class="relative h-64 sm:h-80 lg:h-96 rounded-2xl overflow-hidden shadow-lg" id="about-cover">
             <img src="{{ asset('images/foto-bersama-perangkat-desa.jpg') }}" alt="Perangkat {{ $siteSettings['village_name'] }}" class="absolute inset-0 w-full h-full object-cover" />
-            <div class="absolute inset-0 bg-gradient-to-t from-emerald-950/90 via-emerald-950/40 to-transparent"></div>
-            <div class="absolute bottom-0 inset-x-0 p-6 sm:p-10 space-y-3 text-white">
-                <span class="px-3 py-1 bg-emerald-600/95 text-white text-[10px] font-bold rounded-lg uppercase tracking-wider">
+            <div class="absolute inset-0 bg-gradient-to-t from-emerald-950/90 via-emerald-950/45 to-transparent"></div>
+            <div class="absolute bottom-0 inset-x-0 p-5 sm:p-8 lg:p-10 space-y-2 sm:space-y-3 text-white">
+                <span class="px-2.5 py-1 bg-emerald-600/95 text-white text-[10px] font-bold rounded-lg uppercase tracking-wider inline-block">
                     {{ strtoupper($siteSettings['tagline'] ?? 'BERSATU UNTUK SATU TUJUAN') }}
                 </span>
-                <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-none">
+                <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
                     Mengenal Lebih Dekat {{ $siteSettings['village_name'] }}
                 </h1>
-                <p class="text-emerald-100 text-sm sm:text-base max-w-2xl leading-relaxed">
+                <p class="text-emerald-100 text-xs sm:text-sm lg:text-base max-w-2xl leading-relaxed line-clamp-3 sm:line-clamp-none">
                     {{ $siteSettings['district_name'] }}, {{ $siteSettings['regency_name'] }}, Provinsi {{ $siteSettings['province_name'] }} &mdash; mewujudkan pelayanan publik transparan, agraris produktif, dan desa digital berkelanjutan.
                 </p>
             </div>
         </section>
 
         {{-- Sub-tab Pills --}}
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-nowrap sm:flex-wrap overflow-x-auto touch-scroll gap-2 pb-1">
             @foreach([
                 'profil-sejarah' => 'Profil & Sejarah',
                 'pemerintahan' => 'Pemerintahan',
@@ -38,7 +38,7 @@
                 'saran' => 'Saran & Pengaduan',
             ] as $key => $label)
                 <a href="{{ route('tentang.index', $key) }}"
-                   class="px-4 py-2 rounded-xl text-xs font-bold border transition-all {{ $sub === $key ? 'bg-[#1a5c2a] text-white border-[#1a5c2a] shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:border-[#1a5c2a] hover:text-[#1a5c2a]' }}">
+                   class="px-4 py-2.5 rounded-xl text-xs font-bold border whitespace-nowrap shrink-0 transition-all {{ $sub === $key ? 'bg-[#1a5c2a] text-white border-[#1a5c2a] shadow-sm' : 'bg-white text-gray-600 border-slate-300 hover:border-[#1a5c2a] hover:text-[#1a5c2a]' }}">
                     {{ $label }}
                 </a>
             @endforeach

@@ -7,7 +7,7 @@
     <title>Masuk Panel Admin — Portal Resmi Desa Rejosari</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-gradient-to-br from-emerald-950 via-[#144722] to-emerald-900 flex items-center justify-center p-4 sm:p-6">
+<body class="ui-crisp min-h-screen bg-gradient-to-br from-emerald-950 via-[#144722] to-emerald-900 flex items-center justify-center p-4 sm:p-6">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-emerald-900/10 overflow-hidden">
         <div class="bg-gradient-to-r from-[#1a5c2a] to-emerald-800 px-8 py-7 text-center text-white space-y-2.5">
             <div class="h-16 w-16 mx-auto rounded-2xl bg-white/15 backdrop-blur-sm p-2.5 flex items-center justify-center shadow-inner">

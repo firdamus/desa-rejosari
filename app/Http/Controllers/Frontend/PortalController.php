@@ -3,14 +3,12 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
-use App\Models\Apbdes;
 use App\Models\Banner;
 use App\Models\Berita;
 use App\Models\Galeri;
 use App\Models\HeroSlide;
 use App\Models\Kegiatan;
 use App\Models\Monografi;
-use App\Models\Newsletter;
 use App\Models\Pejabat;
 use App\Models\Pelapak;
 use App\Models\Product;
@@ -203,39 +201,6 @@ class PortalController extends Controller
         }, 'monografi-desa-rejosari-'.date('Y').'.csv', [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
-    }
-
-    public function apbdes(Request $request): View
-    {
-        $availableYears = Apbdes::select('tahun')->distinct()->orderByDesc('tahun')->pluck('tahun');
-        $selectedYear = (int) $request->query('tahun', $availableYears->first() ?? date('Y'));
-
-        $items = Apbdes::where('tahun', $selectedYear)
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get();
-
-        $pendapatan = $items->where('kategori', 'Pendapatan')->values();
-        $belanja = $items->where('kategori', 'Belanja')->values();
-        $pembiayaan = $items->where('kategori', 'Pembiayaan')->values();
-
-        $summary = [
-            'pendapatan_anggaran' => (int) $pendapatan->sum('anggaran'),
-            'pendapatan_realisasi' => (int) $pendapatan->sum('realisasi'),
-            'belanja_anggaran' => (int) $belanja->sum('anggaran'),
-            'belanja_realisasi' => (int) $belanja->sum('realisasi'),
-            'pembiayaan_anggaran' => (int) $pembiayaan->sum('anggaran'),
-            'pembiayaan_realisasi' => (int) $pembiayaan->sum('realisasi'),
-        ];
-
-        return view('frontend.apbdes.index', compact(
-            'availableYears',
-            'selectedYear',
-            'pendapatan',
-            'belanja',
-            'pembiayaan',
-            'summary'
-        ));
     }
 
     public function suratIndex(Request $request): View
@@ -487,17 +452,6 @@ class PortalController extends Controller
             ->with('saran_success', 'Aspirasi Berhasil Terkirim! Terima kasih. Masukan Anda telah tersimpan di database desa.');
     }
 
-    public function storeNewsletter(Request $request): RedirectResponse
-    {
-        $validated = $request->validateWithBag('newsletter', [
-            'email' => ['required', 'email', 'max:150'],
-        ]);
-
-        Newsletter::firstOrCreate(['email' => strtolower(trim($validated['email']))]);
-
-        return back()->with('newsletter_success', 'Terima kasih! Email Anda telah terdaftar untuk menerima berita dan pengumuman Desa Rejosari.');
-    }
-
     public function sitemap(): Response
     {
         $urls = [
@@ -506,7 +460,6 @@ class PortalController extends Controller
             route('monografi.index', 'kependudukan'),
             route('monografi.index', 'sosial-ekonomi'),
             route('monografi.index', 'prasarana'),
-            route('apbdes.index'),
             route('surat.index'),
             route('tentang.index', 'profil-sejarah'),
             route('tentang.index', 'pemerintahan'),

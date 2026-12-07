@@ -5,11 +5,11 @@
 @section('content')
 <div class="pb-16" id="berita-section-container">
     {{-- Page Banner --}}
-    <div class="relative bg-[#1a5c2a] h-40 sm:h-52 overflow-hidden mb-8">
+    <div class="relative bg-[#1a5c2a] h-32 sm:h-48 overflow-hidden mb-6 sm:mb-8">
         <img src="{{ asset('images/papan-nama-desa-rejosari.jpg') }}" alt="Berita Desa" class="w-full h-full object-cover opacity-20" />
-        <div class="absolute inset-0 flex flex-col justify-center px-6 sm:px-12">
+        <div class="absolute inset-0 flex flex-col justify-center px-4 sm:px-8">
             <div class="max-w-7xl mx-auto w-full">
-                <h1 class="text-3xl sm:text-4xl font-black text-white">
+                <h1 class="text-2xl sm:text-4xl font-black text-white">
                     <span class="text-emerald-300">Berita</span> Desa
                 </h1>
                 <nav class="text-xs text-emerald-200 mt-1">Beranda &rsaquo; Berita</nav>
@@ -149,19 +149,6 @@
                         @endforeach
                     </ul>
                 </div>
-
-                <form action="{{ route('newsletter.store') }}" method="POST" class="bg-[#1a5c2a] rounded-xl p-5 text-white space-y-3">
-                    @csrf
-                    <h3 class="font-bold text-sm">Dapatkan Info Terbaru</h3>
-                    <p class="text-xs text-emerald-200 leading-relaxed">Berlangganan newsletter untuk menerima berita dan informasi penting dari {{ $siteSettings['village_name'] }}.</p>
-                    <input type="email" name="email" required placeholder="Masukkan email Anda" class="w-full px-3 py-2 rounded-lg text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-300" />
-                    @error('email', 'newsletter')
-                        <p class="text-[11px] text-amber-300 font-semibold">{{ $message }}</p>
-                    @enderror
-                    <button type="submit" class="w-full py-2 bg-amber-400 hover:bg-amber-500 text-gray-900 font-bold rounded-lg text-sm transition-all cursor-pointer">
-                        Berlangganan &rarr;
-                    </button>
-                </form>
             </aside>
         </div>
     </div>

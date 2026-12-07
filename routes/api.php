@@ -10,7 +10,6 @@ Route::prefix('v1')->group(function () {
     Route::get('/berita', [PortalApiController::class, 'beritas']);
     Route::get('/berita/{slug}', [PortalApiController::class, 'beritaShow']);
     Route::get('/monografi', [PortalApiController::class, 'monografi']);
-    Route::get('/apbdes', [PortalApiController::class, 'apbdes']);
     Route::get('/pejabat', [PortalApiController::class, 'pejabats']);
     Route::get('/kegiatan', [PortalApiController::class, 'kegiatans']);
     Route::get('/galeri', [PortalApiController::class, 'galeris']);
@@ -18,5 +17,4 @@ Route::prefix('v1')->group(function () {
     Route::get('/produk', [PortalApiController::class, 'products']);
     Route::get('/saran', [PortalApiController::class, 'sarans']);
     Route::post('/saran', [PortalApiController::class, 'storeSaran'])->middleware('throttle:10,1');
-    Route::post('/newsletter', [PortalApiController::class, 'storeNewsletter'])->middleware('throttle:10,1');
 });

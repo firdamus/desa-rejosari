@@ -3,14 +3,12 @@
 namespace App\Http\Controllers\Backend\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Apbdes;
 use App\Models\Banner;
 use App\Models\Berita;
 use App\Models\Galeri;
 use App\Models\HeroSlide;
 use App\Models\Kegiatan;
 use App\Models\Monografi;
-use App\Models\Newsletter;
 use App\Models\Pejabat;
 use App\Models\Pelapak;
 use App\Models\Product;
@@ -67,16 +65,6 @@ class PortalApiController extends Controller
         $sections = Monografi::all()->pluck('data', 'section');
 
         return response()->json(['data' => $sections]);
-    }
-
-    public function apbdes(Request $request): JsonResponse
-    {
-        $query = Apbdes::orderByDesc('tahun')->orderBy('kategori')->orderBy('sort_order');
-        if ($request->filled('tahun')) {
-            $query->where('tahun', (int) $request->tahun);
-        }
-
-        return response()->json(['data' => $query->get()]);
     }
 
     public function pejabats(): JsonResponse
@@ -149,20 +137,6 @@ class PortalApiController extends Controller
         return response()->json([
             'message' => 'Aspirasi berhasil dikirim.',
             'data' => $saran->only(['id', 'name', 'category', 'message', 'status', 'submitted_date', 'created_at']),
-        ], 201);
-    }
-
-    public function storeNewsletter(Request $request): JsonResponse
-    {
-        $validated = $request->validate([
-            'email' => ['required', 'email', 'max:150'],
-        ]);
-
-        $newsletter = Newsletter::firstOrCreate(['email' => strtolower(trim($validated['email']))]);
-
-        return response()->json([
-            'message' => 'Berhasil berlangganan newsletter Desa Rejosari.',
-            'data' => $newsletter->only(['id', 'created_at']),
         ], 201);
     }
 }

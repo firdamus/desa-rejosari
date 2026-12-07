@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Apbdes;
 use App\Models\HeroSlide;
 use App\Models\Monografi;
 use App\Models\Pejabat;
@@ -13,6 +12,7 @@ use App\Models\SuratRequest;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class PortalRejosariTest extends TestCase
@@ -37,7 +37,6 @@ class PortalRejosariTest extends TestCase
             '/monografi/sosial-ekonomi',
             '/monografi/prasarana',
             '/monografi/unduh-csv',
-            '/apbdes',
             '/layanan-surat',
             '/tentang',
             '/tentang/profil-sejarah',
@@ -67,7 +66,8 @@ class PortalRejosariTest extends TestCase
         $this->get('/')
             ->assertSee('-4.1639')
             ->assertSee('104.6821')
-            ->assertSee('Desa Rejosari');
+            ->assertSee('Desa Rejosari')
+            ->assertDontSee('Berlangganan Informasi Publik Desa');
 
         $this->get('/tentang/profil-sejarah')
             ->assertSee('-4.1639')
@@ -92,12 +92,6 @@ class PortalRejosariTest extends TestCase
             ->assertSee('Ahmad Warga')
             ->assertSee('Diterima')
             ->assertSee('Tanggapan Resmi Pemerintah');
-
-        $newsRes = $this->post('/newsletter', [
-            'email' => 'warga@example.com',
-        ]);
-        $newsRes->assertRedirect();
-        $this->assertDatabaseHas('newsletters', ['email' => 'warga@example.com']);
 
         // Verify Layanan Surat Online submission & tracking
         $suratRes = $this->post('/layanan-surat', [
@@ -129,7 +123,6 @@ class PortalRejosariTest extends TestCase
             '/api/v1/berita',
             '/api/v1/berita/news-1',
             '/api/v1/monografi',
-            '/api/v1/apbdes',
             '/api/v1/pejabat',
             '/api/v1/kegiatan',
             '/api/v1/galeri',
@@ -155,10 +148,6 @@ class PortalRejosariTest extends TestCase
 
         $this->assertSame('Warga Desa', $createRes->json('data.name'));
         $this->assertArrayNotHasKey('email', $createRes->json('data'));
-
-        $this->postJson('/api/v1/newsletter', [
-            'email' => 'api-sub@example.com',
-        ])->assertStatus(201);
     }
 
     public function test_admin_auth_rate_limiting_and_all_backend_modules_work(): void
@@ -199,8 +188,6 @@ class PortalRejosariTest extends TestCase
             '/admin/hero-slides',
             '/admin/hero-slides/create',
             '/admin/surat',
-            '/admin/apbdes',
-            '/admin/apbdes/create',
             '/admin/berita',
             '/admin/berita/create',
             '/admin/banners',
@@ -217,8 +204,6 @@ class PortalRejosariTest extends TestCase
             '/admin/produk/create',
             '/admin/monografi',
             '/admin/saran',
-            '/admin/newsletter',
-            '/admin/newsletter/export',
             '/admin/users',
             '/admin/users/create',
             '/admin/profile',
@@ -280,16 +265,6 @@ class PortalRejosariTest extends TestCase
             'response' => 'Sudah kami tindaklanjuti bersama kepala dusun terkait.',
         ]);
 
-        // Verify APBDes CRUD
-        $this->actingAs($admin)->post('/admin/apbdes', [
-            'tahun' => 2026,
-            'kategori' => 'Belanja',
-            'uraian' => 'Pembangunan Posyandu Dusun 6',
-            'anggaran' => 85000000,
-            'realisasi' => 70000000,
-        ])->assertRedirect('/admin/apbdes');
-        $this->assertDatabaseHas('apbdes', ['uraian' => 'Pembangunan Posyandu Dusun 6']);
-
         // Verify Dynamic Org Chart reflects Pejabat changes
         Pejabat::where('slug', 'pejabat-1')->update(['name' => 'Bapak Sriono Baru']);
         $this->get('/tentang/pemerintahan')->assertSee('Bapak Sriono Baru');
@@ -311,8 +286,16 @@ class PortalRejosariTest extends TestCase
         $this->assertDatabaseHas('users', ['username' => 'sekdes']);
     }
 
-    public function test_custom_404_page_renders(): void
+    public function test_custom_404_page_renders_and_removed_modules_are_gone(): void
     {
+        $this->assertFalse(Schema::hasTable('apbdes'));
+        $this->assertFalse(Schema::hasTable('newsletters'));
+
+        $this->get('/apbdes')->assertStatus(404);
+        $this->get('/api/v1/apbdes')->assertStatus(404);
+        $this->post('/newsletter', ['email' => 'x@example.com'])->assertStatus(404);
+        $this->postJson('/api/v1/newsletter', ['email' => 'x@example.com'])->assertStatus(404);
+
         $this->get('/halaman-yang-tidak-ada-12345')
             ->assertStatus(404)
             ->assertSee('Halaman Tidak Ditemukan');

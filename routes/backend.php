@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Backend\AdminUserController;
-use App\Http\Controllers\Backend\ApbdesController;
 use App\Http\Controllers\Backend\AuthController;
 use App\Http\Controllers\Backend\BannerController;
 use App\Http\Controllers\Backend\BeritaController;
@@ -10,7 +9,6 @@ use App\Http\Controllers\Backend\GaleriController;
 use App\Http\Controllers\Backend\HeroSlideController;
 use App\Http\Controllers\Backend\KegiatanController;
 use App\Http\Controllers\Backend\MonografiController;
-use App\Http\Controllers\Backend\NewsletterController;
 use App\Http\Controllers\Backend\PejabatController;
 use App\Http\Controllers\Backend\PelapakController;
 use App\Http\Controllers\Backend\ProductController;
@@ -41,7 +39,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('galeri', GaleriController::class)->except(['show']);
         Route::resource('pelapak', PelapakController::class)->except(['show']);
         Route::resource('produk', ProductController::class)->except(['show']);
-        Route::resource('apbdes', ApbdesController::class)->except(['show']);
         Route::resource('users', AdminUserController::class)->except(['show']);
 
         Route::get('/profile', [AdminUserController::class, 'profile'])->name('profile');
@@ -56,10 +53,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/saran', [SaranController::class, 'index'])->name('saran.index');
         Route::patch('/saran/{saran}/status', [SaranController::class, 'updateStatus'])->name('saran.status');
         Route::delete('/saran/{saran}', [SaranController::class, 'destroy'])->name('saran.destroy');
-
-        Route::get('/newsletter', [NewsletterController::class, 'index'])->name('newsletter.index');
-        Route::get('/newsletter/export', [NewsletterController::class, 'export'])->name('newsletter.export');
-        Route::delete('/newsletter/{newsletter}', [NewsletterController::class, 'destroy'])->name('newsletter.destroy');
 
         Route::get('/monografi', [MonografiController::class, 'edit'])->name('monografi.edit');
         Route::put('/monografi', [MonografiController::class, 'update'])->name('monografi.update');
